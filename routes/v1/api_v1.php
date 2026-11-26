@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\FavoriteController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,4 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('orders/{order:number}',         [OrderController::class, 'show']);
     Route::post('orders/{order:number}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:10,1');
     Route::post('orders/{order:number}/payment', [OrderController::class, 'reportPayment'])->middleware('throttle:10,1'); // "I've paid" (KHQR)
+    Route::get('favorites',              [FavoriteController::class, 'index']);
+    Route::post('favorites/{product}',   [FavoriteController::class, 'store']);
+    Route::delete('favorites/{product}', [FavoriteController::class, 'destroy']);
 });
