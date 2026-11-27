@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\V1\ImageUploadController;
 use App\Http\Controllers\Admin\V1\OrderAdminController;
 use App\Http\Controllers\Admin\V1\ProductAdminController;
 use App\Http\Controllers\Admin\V1\ProductVariantAdminController;
+use App\Http\Controllers\Admin\V1\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // /api/v1/admin/... (role check here, permissions in Policies)
@@ -34,6 +35,7 @@ Route::prefix('admin')
         Route::get('orders/stats',            [OrderAdminController::class, 'stats']);   // before {order}
         Route::get('orders/{order:number}',   [OrderAdminController::class, 'show']);
         Route::patch('orders/{order:number}', [OrderAdminController::class, 'update']);
+                Route::get('dashboard', DashboardController::class);
 
         // Money: every amount received or given back is one row (permissions payment.record / payment.refund)
         Route::post('orders/{order:number}/payments', [OrderAdminController::class, 'storePayment'])
