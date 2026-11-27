@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\Feature\Concerns\InteractsWithCatalog;
 use Tests\Feature\Concerns\InteractsWithOrders;
 use Tests\TestCase;
@@ -29,6 +30,17 @@ class DashboardTest extends TestCase
             [[$this->firstVariantId($product), 1]],
             ['payment_method' => $method],
         ))->assertCreated()->json('data.number');
+    }
+
+    /** At the given time: a customer orders, then staff record a payment */
+    private function payAt(Product $product, Carbon $time, float $amount): void
+    {
+        $this->travelTo($time);
+        $number = $this->placeOrder($product);
+
+        $this->actingAsRole('staff');
+        $this->postJson("/api/v1/admin/orders/{$number}/payments", ['method' => 'cash', 'amount' => $amount])
+            ->assertCreated();
     }
 
     public function test_only_staff_can_open_the_dashboard(): void
@@ -115,5 +127,32 @@ class DashboardTest extends TestCase
         $methods = collect($data['payment_methods'])->pluck('orders', 'method');
         $this->assertSame(2, $methods['khqr']);
         $this->assertSame(1, $methods['cod']);
+    }
+
+    public function test_sales_chart_uses_cambodia_days_and_months(): void
+    {
+        $product = $this->makeProduct([], [['price' => 100, 'stock_quantity' => 20]]);
+        $now = Carbon::parse('2026-11-27 10:00', 'Asia/Phnom_Penh');
+
+        // 00:30 in Cambodia is still the day before in UTC: it must count as today
+        $this->payAt($product, $now->copy()->setTime(0, 30), 40);
+        $this->payAt($product, $now->copy()->subDay(), 25);
+        $this->payAt($product, $now->copy()->subMonths(2), 60);
+
+        $this->travelTo($now);
+        $this->actingAsRole('staff');
+        $sales = $this->getJson('/api/v1/admin/dashboard')->assertOk()->json('data.sales');
+
+        $this->assertCount(7, $sales['week']);
+        $this->assertCount(30, $sales['month']);
+        $this->assertCount(12, $sales['year']);
+
+        $this->assertEquals(40, $sales['week'][6]['revenue']);   // today (last item)
+        $this->assertEquals(25, $sales['week'][5]['revenue']);   // yesterday
+        $this->assertSame('27 Nov', $sales['month'][29]['label']);
+
+        $this->assertSame('Nov', $sales['year'][11]['label']);
+        $this->assertEquals(65, $sales['year'][11]['revenue']);  // November: 40 + 25
+        $this->assertEquals(60, $sales['year'][9]['revenue']);   // September
     }
 }
