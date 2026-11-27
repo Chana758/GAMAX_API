@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Models\User;
 use GuzzleHttp\Promise\Create;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class AuthService {
@@ -48,5 +51,42 @@ class AuthService {
     public function logout(User $user):void{ // no return value
         // Revoke only the token used for this request (other devices stay logged in)
         $user->currentAccessToken()->delete();
+    }
+
+    /**
+     * Email a password reset link. Nothing tells the caller whether the email has an
+     * account, so this form cannot be used to find out who shops here.
+     * Laravel waits 60 seconds between two links for the same email (config/auth.php).
+     */
+    public function sendResetLink(string $email): void
+    {
+        Password::sendResetLink(['email' => $email]);
+    }
+
+    /**
+     * Set the new password from the emailed token, then log the account out on every
+     * device (someone else may have been using it). The token works only once.
+     *
+     * @param array{token: string, email: string, password: string} $data
+     */
+    public function resetPassword(array $data): void
+    {
+        $status = Password::reset($data, function (User $user, string $password) {
+            $user->forceFill([
+                'password'       => $password, // the 'hashed' cast in User hashes it
+                'remember_token' => Str::random(60),
+            ])->save();
+
+            $user->tokens()->delete();
+
+            event(new PasswordReset($user));
+        });
+
+        if ($status !== Password::PASSWORD_RESET) {
+            // e.g. "This password reset token is invalid."
+            throw ValidationException::withMessages([
+                'email' => [__($status)],
+            ]);
+        }
     }
 } 
