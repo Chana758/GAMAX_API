@@ -30,6 +30,7 @@ class DashboardController extends Controller
             'success' => true,
             'data'    => [
                 'totals'          => $this->totals($monthStart),
+                'sales'           => $this->sales(),
                 'order_status'    => $this->orderStatus($monthStart),
                 'recent_orders'   => $this->recentOrders(),
                 'low_stock'       => $this->lowStock(),
@@ -60,6 +61,48 @@ class DashboardController extends Controller
                 ->where('in_stock', false)
                 ->whereHas('product', fn ($q) => $q->where('is_active', true))
                 ->count(),
+        ];
+    }
+
+    /** Area chart: money received per day (7 and 30 days) and per month (12 months) */
+    private function sales(): array
+    {
+        $tz = config('shop.timezone', 'Asia/Phnom_Penh');
+        $today = now($tz)->startOfDay();
+        $yearStart = $today->copy()->startOfMonth()->subMonths(11);
+
+        // One query for the whole year. Grouping is done here, in Cambodia time.
+        $payments = Payment::query()
+            ->where('created_at', '>=', $yearStart->copy()->setTimezone(config('app.timezone')))
+            ->get(['type', 'amount', 'created_at']);
+
+        $net = fn ($p) => $p->type === 'refund' ? -(float) $p->amount : (float) $p->amount;
+        $local = fn ($p) => $p->created_at->copy()->setTimezone($tz);
+
+        $byDay = $payments->groupBy(fn ($p) => $local($p)->toDateString())
+            ->map(fn ($list) => $list->sum($net));
+        $byMonth = $payments->groupBy(fn ($p) => $local($p)->format('Y-m'))
+            ->map(fn ($list) => $list->sum($net));
+
+        // The last $count days, oldest first, with 0 for days without money
+        $days = fn (int $count, string $label) => collect(range($count - 1, 0))
+            ->map(function ($ago) use ($today, $byDay, $label) {
+                $day = $today->copy()->subDays($ago);
+
+                return ['label' => $day->format($label), 'revenue' => round($byDay[$day->toDateString()] ?? 0, 2)];
+            })
+            ->all();
+
+        return [
+            'week'  => $days(7, 'D'),        // Mon, Tue...
+            'month' => $days(30, 'j M'),     // 27 Nov
+            'year'  => collect(range(11, 0))
+                ->map(function ($ago) use ($today, $byMonth) {
+                    $month = $today->copy()->startOfMonth()->subMonths($ago);
+
+                    return ['label' => $month->format('M'), 'revenue' => round($byMonth[$month->format('Y-m')] ?? 0, 2)];
+                })
+                ->all(),
         ];
     }
 
