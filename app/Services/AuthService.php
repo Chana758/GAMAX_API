@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
-use GuzzleHttp\Promise\Create;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -15,7 +13,7 @@ class AuthService {
     // The $data passed to register() must be an array and :array → This method must return an array
     public function register(array $data): array 
     {
-        $user = User::Create([
+        $user = User::create([
             'name'      => $data['name'],
             'email'     => $data['email'],
             'phone'     => $data['phone']?? null,
