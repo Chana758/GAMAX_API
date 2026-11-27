@@ -13,9 +13,9 @@ class FavoriteController extends Controller
     // Get the logged-in customer's favorite products
     public function index(Request $request) :JsonResponse
     {
-       $products = $request->user()->favoriteProducts()
+       $products = $request->user()->favoriteProducts() // call Relationship favoriteProducts() in User Model
        ->where('is_active', true)
-       ->with(['category', 'brand', 'images','varians' => fn ($v) =>$v ->active()])
+       ->with(['category', 'brand', 'images', 'variants' => fn ($v) => $v->active()])
        ->orderByPivot('created_at', 'desc')
        ->get();
 
