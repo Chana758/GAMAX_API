@@ -14,6 +14,8 @@ Route::prefix('admin')
 ->middleware(['auth:sanctum', 'role:admin|staff'])
     ->group(function () {
 
+        Route::get('dashboard', DashboardController::class);
+
         Route::prefix('uploads')
             ->middleware([
                 'permission:product.create|product.update|banner.create|banner.update|category.create|category.update|brand.create|brand.update',
@@ -35,7 +37,6 @@ Route::prefix('admin')
         Route::get('orders/stats',            [OrderAdminController::class, 'stats']);   // before {order}
         Route::get('orders/{order:number}',   [OrderAdminController::class, 'show']);
         Route::patch('orders/{order:number}', [OrderAdminController::class, 'update']);
-                Route::get('dashboard', DashboardController::class);
 
         // Money: every amount received or given back is one row (permissions payment.record / payment.refund)
         Route::post('orders/{order:number}/payments', [OrderAdminController::class, 'storePayment'])
