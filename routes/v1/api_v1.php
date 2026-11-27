@@ -32,6 +32,8 @@ Route::prefix('auth')->group(function () {
     Route::middleware(['guest.only', 'throttle:10,1'])->group(function () {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login']);
+        Route::post('/forgot-password', [AuthController::class, 'forgotPassword']); // emails a link
+        Route::post('/reset-password', [AuthController::class, 'resetPassword']);   // token from that link
     });
 
     // Requires Bearer token
