@@ -44,7 +44,7 @@ Built with **Laravel 13**, **PostgreSQL** and **Sanctum** token authentication.
 
 | Area | Tools |
 |---|---|
-| Language and framework | PHP 8.3+, Laravel 13 |
+| Language and framework | PHP 8.4+, Laravel 13 |
 | Database | PostgreSQL (SQLite in memory for tests) |
 | Auth | Laravel Sanctum (Bearer tokens) |
 | Roles and permissions | spatie/laravel-permission + Laravel Policies |
@@ -108,7 +108,7 @@ All endpoints start with `/api/v1`. Protected endpoints need `Authorization: Bea
 ## Getting started
 
 ### Requirements
-- PHP 8.3+ and Composer
+- PHP 8.4+ and Composer
 - PostgreSQL 14+
 
 ### Install
