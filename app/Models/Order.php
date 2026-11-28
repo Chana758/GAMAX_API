@@ -74,6 +74,8 @@ class Order extends Model
         'note',
         'subtotal',
         'discount',
+        'coupon_id',
+        'coupon_code',
         'shipping_fee',
         'cod_fee',
         'total',

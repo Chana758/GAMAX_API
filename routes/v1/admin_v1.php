@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\V1\BannerAdminController;
 use App\Http\Controllers\Admin\V1\BrandAdminController;
 use App\Http\Controllers\Admin\V1\CategoryAdminController;
+use App\Http\Controllers\Admin\V1\CouponAdminController;
 use App\Http\Controllers\Admin\V1\ImageUploadController;
 use App\Http\Controllers\Admin\V1\OrderAdminController;
 use App\Http\Controllers\Admin\V1\ProductAdminController;
@@ -31,6 +32,7 @@ Route::prefix('admin')
         Route::apiResource('brands', BrandAdminController::class);
         Route::post('banners/reorder', [BannerAdminController::class, 'reorder']);
         Route::apiResource('banners', BannerAdminController::class);
+        Route::apiResource('coupons', CouponAdminController::class);
         Route::apiResource('products', ProductAdminController::class);
         Route::apiResource('products.variants', ProductVariantAdminController::class)->shallow();
 

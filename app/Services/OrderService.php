@@ -22,6 +22,7 @@ class OrderService
     public function __construct(
         private readonly OrderPaymentService $payments,
         private readonly KhqrPaymentService $khqr,
+        private readonly CouponService $coupons,
     ) {
     }
 
@@ -32,7 +33,7 @@ class OrderService
         $lines = $this->mergeLines($data['items']);
         $variants = $this->loadVariants(array_keys($lines), lock: false);
 
-        return $this->price($lines, $variants, $address, $data['payment_method']);
+        return $this->price($lines, $variants, $address, $data['payment_method'], $user, $data['coupon_code'] ?? null);
     }
 
     /**
@@ -46,7 +47,8 @@ class OrderService
 
         return DB::transaction(function () use ($user, $data, $address, $lines) {
             $variants = $this->loadVariants(array_keys($lines), lock: true);
-            $quote = $this->price($lines, $variants, $address, $data['payment_method']);
+            // The coupon row is locked too: "1 use only" can't be used by two orders at once
+            $quote = $this->price($lines, $variants, $address, $data['payment_method'], $user, $data['coupon_code'] ?? null, lock: true);
 
             // The customer saw a different total (price or fee changed meanwhile): show the new one first
             if (isset($data['expected_total']) && ShopRules::cents($data['expected_total']) !== ShopRules::cents($quote['total'])) {
@@ -88,6 +90,8 @@ class OrderService
                 'note'           => $data['note'] ?? null,
                 'subtotal'       => $quote['subtotal'],
                 'discount'       => $quote['discount'],
+                'coupon_id'      => $quote['coupon']['id'] ?? null,
+                'coupon_code'    => $quote['coupon']['code'] ?? null,
                 'shipping_fee'   => $quote['shipping_fee'],
                 'cod_fee'        => $quote['cod_fee'],
                 'total'          => $quote['total'],
@@ -354,8 +358,15 @@ class OrderService
         return ($lock ? $query->lockForUpdate() : $query)->get()->keyBy('id');
     }
 
-    private function price(array $lines, Collection $variants, Address $address, string $paymentMethod): array
-    {
+    private function price(
+        array $lines,
+        Collection $variants,
+        Address $address,
+        string $paymentMethod,
+        User $user,
+        ?string $couponCode = null,
+        bool $lock = false,
+    ): array {
         $errors = [];
         $items = [];
         $itemsCents = 0;
@@ -397,10 +408,16 @@ class OrderService
             throw ValidationException::withMessages(['payment_method' => "Cash on Delivery is not available in {$province}."]);
         }
 
-        $discountCents = 0; // coupons come later
-        $shippingCents = ShopRules::shippingFeeCents($itemsCents - $discountCents, $province, $paymentMethod);
+        $coupon = filled($couponCode) ? $this->coupons->resolve($couponCode, $user, $itemsCents, $lock) : null;
+        $discountCents = $coupon?->discountCents($itemsCents) ?? 0;
+        $shippingCents = $coupon?->free_shipping ? 0 : ShopRules::shippingFeeCents($itemsCents - $discountCents, $province, $paymentMethod);
         $codCents = ShopRules::codFeeCents($paymentMethod, $province);
         $totalCents = $itemsCents - $discountCents + $shippingCents + $codCents;
+
+        // A free order would need a different flow (nothing to pay, nothing to check)
+        if ($coupon && $totalCents <= 0) {
+            throw ValidationException::withMessages(['coupon_code' => "This code can't make the order free."]);
+        }
 
         $codMax = ShopRules::codMaxTotalCents();
         if ($paymentMethod === 'cod' && $codMax !== null && $totalCents > $codMax) {
@@ -422,6 +439,12 @@ class OrderService
             'delivery_days'  => ShopRules::zone($province)['delivery_days'],
             'subtotal'       => ShopRules::dollars($itemsCents),
             'discount'       => ShopRules::dollars($discountCents),
+            'coupon'         => $coupon ? [
+                'id'            => $coupon->id,
+                'code'          => $coupon->code,
+                'label'         => $coupon->label(),
+                'free_shipping' => $coupon->free_shipping,
+            ] : null,
             'shipping_fee'   => ShopRules::dollars($shippingCents),
             'cod_fee'        => ShopRules::dollars($codCents),
             'total'          => ShopRules::dollars($totalCents),

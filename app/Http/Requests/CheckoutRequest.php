@@ -26,6 +26,8 @@ class CheckoutRequest extends FormRequest
             'items.*.variant_id' => ['required', 'integer'],
             'items.*.quantity'   => ['required', 'integer', 'min:1', 'max:' . ShopRules::maxQuantityPerItem()],
             'note'               => ['nullable', 'string', 'max:500'],
+            // Promo code (checked in CouponService, errors come back on "coupon_code")
+            'coupon_code'        => ['nullable', 'string', 'max:32'],
             // Total the customer saw; if it changed meanwhile the order is not placed (409)
             'expected_total'     => ['nullable', 'numeric', 'min:0'],
         ];

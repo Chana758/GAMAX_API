@@ -14,16 +14,16 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /** Resources checked by the Policies and the upload route ("product.view", ...). */
-    private const RESOURCES = ['category', 'brand', 'product', 'variant', 'banner'];
+    private const RESOURCES = ['category', 'brand', 'product', 'variant', 'banner', 'coupon'];
 
     private const ACTIONS = ['view', 'create', 'update', 'delete'];
 
     /** Orders are placed by customers and never deleted: staff can only view and update them. */
     private const ORDER_PERMISSIONS = ['order.view', 'order.update'];
 
-    /** Money: staff record what they receive; only admins give money back. */
+    /** Money: staff record what they receive; only admins give money back or make promo codes. */
     private const PAYMENT_PERMISSIONS = ['payment.record', 'payment.refund'];
-    private const ADMIN_ONLY = ['payment.refund'];
+    private const ADMIN_ONLY = ['payment.refund', 'coupon.create', 'coupon.update'];
 
     public function run(): void
     {
