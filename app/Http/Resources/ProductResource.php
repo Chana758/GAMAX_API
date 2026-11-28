@@ -42,6 +42,10 @@ class ProductResource extends JsonResource
                 return $min !== null ? (float) $min : null;
             }),
             'in_stock'       => $this->whenLoaded('variants', fn () => $this->variants->contains('in_stock', true)),
+            // Visible reviews (public product list and page)
+            'rating'         => $this->rating_avg !== null ? round((float) $this->rating_avg, 1) : null,
+            'reviews_count'  => (int) ($this->reviews_count ?? 0),
+            'sold_count'     => (int) ($this->sold_count ?? 0), // units in confirmed orders
             'created_at'     => $this->created_at,
             'updated_at'     => $this->updated_at,
         ];
