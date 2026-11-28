@@ -4,10 +4,13 @@ use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ContactController;
 use App\Http\Controllers\Api\V1\KhqrController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\SettingsController;
+use App\Http\Controllers\Api\V1\TelegramController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +26,8 @@ Route::get('brands',                     [ProductController::class, 'brands']);
 Route::get('products/{product:slug}',    [ProductController::class, 'show']);
 Route::get('settings',                   [SettingsController::class, 'show']); // delivery fees, payment methods
 Route::get('banners',                    [BannerController::class, 'index']);  // home page slides shown now
+Route::post('contact',                   [ContactController::class, 'store'])->middleware('throttle:5,60'); // Contact page form
+Route::post('telegram/webhook/{secret}', [TelegramController::class, 'webhook']); // Telegram calls this (webhook mode)
 
 /*
 |-----------------------------------------
@@ -62,6 +67,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('orders/{order:number}/payment', [OrderController::class, 'reportPayment'])->middleware('throttle:10,1'); // "I've paid" (KHQR)
     Route::post('orders/{order:number}/khqr',       [KhqrController::class, 'store'])->middleware('throttle:20,1');  // Bakong QR for this order
     Route::post('orders/{order:number}/khqr/check', [KhqrController::class, 'check'])->middleware('throttle:40,1');  // paid yet? (asked every few seconds)
+
+    // Notifications (the bell) and the Telegram bot link
+    Route::get('notifications',               [NotificationController::class, 'index']);
+    Route::get('notifications/unread-count',  [NotificationController::class, 'unreadCount']);
+    Route::post('notifications/read-all',     [NotificationController::class, 'markAllRead']);
+    Route::post('notifications/{id}/read',    [NotificationController::class, 'markRead']);
+    Route::get('telegram',                    [TelegramController::class, 'show'])->middleware('throttle:60,1');
+    Route::post('telegram/link',              [TelegramController::class, 'link'])->middleware('throttle:10,1');
+    Route::delete('telegram/link',            [TelegramController::class, 'unlink']);
+
     Route::get('favorites',              [FavoriteController::class, 'index']);
     Route::post('favorites/{product}',   [FavoriteController::class, 'store']);
     Route::delete('favorites/{product}', [FavoriteController::class, 'destroy']);

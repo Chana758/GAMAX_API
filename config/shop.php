@@ -91,4 +91,17 @@ return [
 
     // Saved delivery addresses per customer
     'max_addresses' => 10,
+
+    /*
+    | How customers reach the shop: shown on the Contact page and in the footer
+    | (empty = not shown), and where Contact page messages are emailed.
+    */
+    'contact' => [
+        'email'    => env('SHOP_CONTACT_EMAIL', env('MAIL_FROM_ADDRESS')),
+        'phone'    => env('SHOP_CONTACT_PHONE'),
+        'address'  => env('SHOP_CONTACT_ADDRESS'),
+        'hours'    => env('SHOP_CONTACT_HOURS', '8:00 AM – 8:00 PM, every day'),
+        'facebook' => env('SHOP_FACEBOOK_URL'),
+        'telegram' => env('SHOP_TELEGRAM_URL'),
+    ],
 ];
