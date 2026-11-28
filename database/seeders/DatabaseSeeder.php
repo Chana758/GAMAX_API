@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolePermissionSeeder::class,  
             AdminUserSeeder::class,
-            
+            BannerSeeder::class,     // demo home page slides (skipped when banners exist)
         ]);
     }
 }
