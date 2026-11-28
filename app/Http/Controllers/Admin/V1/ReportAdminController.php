@@ -53,7 +53,7 @@ class ReportAdminController extends Controller
         $ids = $orders->pluck('id');
         $top = OrderItem::query()
             ->whereIn('order_id', $ids)
-            ->selectRaw('product_id, MAX(product_name) AS name, SUM(quantity) AS quantity, SUM(line_total) AS revenue')
+            ->selectRaw('product_id, MAX(product_name) AS name, MAX(image) AS image, SUM(quantity) AS quantity, SUM(line_total) AS revenue')
             ->groupBy('product_id')
             ->orderByDesc('quantity')
             ->limit(10)
@@ -61,6 +61,7 @@ class ReportAdminController extends Controller
             ->map(fn ($r) => [
                 'product_id' => $r->product_id,
                 'name'       => $r->name,
+                'image'      => $r->image,
                 'quantity'   => (int) $r->quantity,
                 'revenue'    => round((float) $r->revenue, 2),
             ]);
@@ -74,6 +75,8 @@ class ReportAdminController extends Controller
                 'from'   => $from->toDateString(),
                 'to'     => $to->toDateString(),
                 'group'  => $group,
+                // The same number of days just before: the cards show the change
+                'previous' => $this->totals($from->subDays(max(1, (int) round($from->diffInDays($to->addSecond())))), $from->subSecond()),
                 'totals' => [
                     'revenue'     => round($revenue, 2),
                     'orders'      => $count,
@@ -90,5 +93,24 @@ class ReportAdminController extends Controller
                 ])->values(),
             ],
         ]);
+    }
+
+    /** revenue, orders, average, items, cancelled between two moments (shop time) */
+    private function totals(CarbonImmutable $from, CarbonImmutable $to): array
+    {
+        $range = [$from->utc(), $to->utc()];
+        $sold = Order::query()->whereIn('status', Order::SOLD)->whereBetween('created_at', $range);
+        $revenue = (float) (clone $sold)->sum('total');
+        $count = (clone $sold)->count();
+
+        return [
+            'from'      => $from->toDateString(),
+            'to'        => $to->toDateString(),
+            'revenue'   => round($revenue, 2),
+            'orders'    => $count,
+            'average'   => $count ? round($revenue / $count, 2) : 0,
+            'items'     => (int) OrderItem::whereIn('order_id', (clone $sold)->select('id'))->sum('quantity'),
+            'cancelled' => Order::where('status', Order::CANCELLED)->whereBetween('created_at', $range)->count(),
+        ];
     }
 }
