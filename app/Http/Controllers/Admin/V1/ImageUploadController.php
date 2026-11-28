@@ -17,6 +17,7 @@ class ImageUploadController extends Controller
         ['products', 'image'],
         ['product_images', 'path'],
         ['banners', 'image'],
+        ['banners', 'mobile_image'],
         ['categories', 'icon'],
         ['brands', 'logo'],
     ];

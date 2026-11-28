@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
@@ -20,6 +21,7 @@ Route::get('products',                   [ProductController::class, 'index']);
 Route::get('brands',                     [ProductController::class, 'brands']);
 Route::get('products/{product:slug}',    [ProductController::class, 'show']);
 Route::get('settings',                   [SettingsController::class, 'show']); // delivery fees, payment methods
+Route::get('banners',                    [BannerController::class, 'index']);  // home page slides shown now
 
 /*
 |-----------------------------------------
