@@ -42,6 +42,9 @@ class OrderResource extends JsonResource
                 'email'    => $this->ship_email,
                 'province' => $this->ship_province,
                 'address'  => $this->ship_address,
+                'latitude'  => $this->ship_latitude,
+                'longitude' => $this->ship_longitude,
+                'map_url'   => $this->mapUrl(),
             ],
             'delivery_days'   => ShopRules::hasProvince($this->ship_province)
                 ? ShopRules::zone($this->ship_province)['delivery_days']

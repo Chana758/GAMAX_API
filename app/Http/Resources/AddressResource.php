@@ -17,6 +17,9 @@ class AddressResource extends JsonResource
             'email'      => $this->email,
             'province'   => $this->province,
             'address'    => $this->address,
+            'latitude'   => $this->latitude,
+            'longitude'  => $this->longitude,
+            'map_url'    => \App\Models\Order::mapsLink($this->latitude, $this->longitude),
             'is_default' => $this->is_default,
         ];
     }

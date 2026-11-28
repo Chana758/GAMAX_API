@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AddressController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\KhqrController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\SettingsController;
@@ -59,6 +60,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('orders/{order:number}',         [OrderController::class, 'show']);
     Route::post('orders/{order:number}/cancel', [OrderController::class, 'cancel'])->middleware('throttle:10,1');
     Route::post('orders/{order:number}/payment', [OrderController::class, 'reportPayment'])->middleware('throttle:10,1'); // "I've paid" (KHQR)
+    Route::post('orders/{order:number}/khqr',       [KhqrController::class, 'store'])->middleware('throttle:20,1');  // Bakong QR for this order
+    Route::post('orders/{order:number}/khqr/check', [KhqrController::class, 'check'])->middleware('throttle:40,1');  // paid yet? (asked every few seconds)
     Route::get('favorites',              [FavoriteController::class, 'index']);
     Route::post('favorites/{product}',   [FavoriteController::class, 'store']);
     Route::delete('favorites/{product}', [FavoriteController::class, 'destroy']);
