@@ -363,7 +363,7 @@ class KhqrPaymentService
         $dueCents = ShopRules::cents($order->balanceDue());
 
         if ($currency === 'KHR') {
-            $rate = (float) config('shop.khqr.khr_per_usd', 4100);
+            $rate = ShopRules::khrPerUsd();
 
             return [ShopRules::rielFor($dueCents, $rate), $rate];
         }
@@ -377,7 +377,7 @@ class KhqrPaymentService
 
     private function accountFor(string $currency): string
     {
-        if (! in_array($currency, (array) config('bakong.currencies'), true)) {
+        if (! in_array($currency, ShopRules::payCurrencies(), true)) {
             throw ValidationException::withMessages(['currency' => "Payment in {$currency} is not available."]);
         }
 

@@ -23,7 +23,11 @@ class RolePermissionSeeder extends Seeder
 
     /** Money: staff record what they receive; only admins give money back or make promo codes. */
     private const PAYMENT_PERMISSIONS = ['payment.record', 'payment.refund'];
-    private const ADMIN_ONLY = ['payment.refund', 'coupon.create', 'coupon.update'];
+
+    /** Shop settings (riel rate, payment currency): staff see them, admins change them. */
+    private const SETTING_PERMISSIONS = ['setting.view', 'setting.update'];
+
+    private const ADMIN_ONLY = ['payment.refund', 'coupon.create', 'coupon.update', 'setting.update'];
 
     public function run(): void
     {
@@ -38,7 +42,7 @@ class RolePermissionSeeder extends Seeder
                 )->name;
             }
         }
-        foreach ([...self::ORDER_PERMISSIONS, ...self::PAYMENT_PERMISSIONS] as $name) {
+        foreach ([...self::ORDER_PERMISSIONS, ...self::PAYMENT_PERMISSIONS, ...self::SETTING_PERMISSIONS] as $name) {
             $all[] = Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web'])->name;
         }
 

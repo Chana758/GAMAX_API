@@ -297,7 +297,7 @@ class OrderService
             return [];
         }
 
-        $rate = (float) ($order->payment_exchange_rate ?: config('shop.khqr.khr_per_usd', 4100));
+        $rate = (float) ($order->payment_exchange_rate ?: ShopRules::khrPerUsd());
         $nothingPaidYet = (float) $order->amount_paid <= 0 && $order->payment_amount;
         $riel = $nothingPaidYet
             ? (float) $order->payment_amount                         // exactly what the customer was asked

@@ -159,7 +159,7 @@ class OrderPaymentService
         }
 
         $riel = (float) $data['amount_received'];
-        $rate = (float) ($data['exchange_rate'] ?? config('shop.khqr.khr_per_usd', 4100));
+        $rate = (float) ($data['exchange_rate'] ?? ShopRules::khrPerUsd());
         $cents = (int) round($riel / $rate * 100);
 
         // Riel amounts are rounded to 100 riel, so paying (or refunding) exactly the amount due

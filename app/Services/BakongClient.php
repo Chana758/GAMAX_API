@@ -32,7 +32,7 @@ class BakongClient
 
     public function enabled(): bool
     {
-        return filled(config('bakong.token')) && filled(config('bakong.account_id'));
+        return \App\Support\ShopRules::bakongEnabled();
     }
 
     /**

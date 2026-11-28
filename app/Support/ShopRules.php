@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Setting;
+
 /**
  * Reads config/shop.php. Every price and fee here is in cents (integers),
  * so totals never pick up floating-point rounding errors.
@@ -83,9 +85,38 @@ class ShopRules
             return [self::dollars($totalCents), 'USD', null];
         }
 
-        $rate = (float) config('shop.khqr.khr_per_usd', 4100);
+        $rate = self::khrPerUsd();
 
         return [self::rielFor($totalCents, $rate), 'KHR', $rate];
+    }
+
+    /** Riel per dollar: set by staff in Admin → Settings, else config/shop.php. */
+    public static function khrPerUsd(): float
+    {
+        $rate = (float) Setting::get(Setting::KHR_PER_USD, config('shop.khqr.khr_per_usd', 4100));
+
+        return $rate > 0 ? $rate : 4100.0;
+    }
+
+    /** Bakong set up: a QR per order with the amount, and the customer picks the currency. */
+    public static function bakongEnabled(): bool
+    {
+        return filled(config('bakong.token')) && filled(config('bakong.account_id'));
+    }
+
+    /**
+     * Currencies the customer can pay in, dollars first. With Bakong: what the shop's
+     * account takes (BAKONG_CURRENCIES). Without: the one of the shop's printed QR.
+     */
+    public static function payCurrencies(): array
+    {
+        if (! self::bakongEnabled()) {
+            return [strtoupper((string) config('shop.khqr.currency', 'USD'))];
+        }
+
+        $list = array_values(array_intersect(['USD', 'KHR'], (array) config('bakong.currencies', ['USD', 'KHR'])));
+
+        return $list ?: ['USD'];
     }
 
     /** Dollars (in cents) to riel, rounded UP to 100 riel: the smallest note in use. */
@@ -97,9 +128,20 @@ class ShopRules
         return (float) (ceil($riel / 100) * 100);
     }
 
+    /**
+     * The currency a new KHQR order asks first (the customer can switch on the payment
+     * page). With Bakong: chosen in Admin → Settings (dollars if never chosen).
+     */
     public static function khqrCurrency(): string
     {
-        return strtoupper((string) config('shop.khqr.currency', 'USD'));
+        $currencies = self::payCurrencies();
+        if (! self::bakongEnabled()) {
+            return $currencies[0];
+        }
+
+        $chosen = strtoupper((string) Setting::get(Setting::DEFAULT_PAY_CURRENCY, 'USD'));
+
+        return in_array($chosen, $currencies, true) ? $chosen : $currencies[0];
     }
 
     public static function payWithinHours(): int
@@ -130,12 +172,12 @@ class ShopRules
             'khqr'                   => [
                 'account_name'     => config('shop.khqr.account_name'),
                 'bank'             => config('shop.khqr.bank'),
-                'currency'         => self::khqrCurrency(),
-                'khr_per_usd'      => (int) config('shop.khqr.khr_per_usd', 4100),
+                'currency'         => self::khqrCurrency(),          // asked first
+                'khr_per_usd'      => self::khrPerUsd(),
                 'pay_within_hours' => self::payWithinHours(),
                 // Bakong set up: a QR per order with the amount, paid orders confirm by themselves
-                'dynamic'          => filled(config('bakong.token')) && filled(config('bakong.account_id')),
-                'currencies'       => (array) config('bakong.currencies', ['USD', 'KHR']),
+                'dynamic'          => self::bakongEnabled(),
+                'currencies'       => self::payCurrencies(),         // the customer can switch between these
                 'merchant_name'    => config('bakong.merchant_name', 'GAMMAX'),
             ],
             'provinces'              => collect(self::provinces())->map(function (string $name) {
