@@ -12,7 +12,7 @@ class AdminUserSeeder extends Seeder
     {
         // Admin account
         $admin = User::firstOrCreate(
-            ['email' => 'admin@gammax.com'],
+            ['email' => config('shop.admin_email')],
             [
                 'name'     => 'GAMMAX Admin',
                 'phone'    => '011111111',

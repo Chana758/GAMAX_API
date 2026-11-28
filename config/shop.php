@@ -104,4 +104,10 @@ return [
         'facebook' => env('SHOP_FACEBOOK_URL'),
         'telegram' => env('SHOP_TELEGRAM_URL'),
     ],
+
+    /*
+    | Login email of the admin account that db:seed creates. Order and
+    | contact emails for the admin go here, so use a real inbox.
+    */
+    'admin_email' => env('ADMIN_EMAIL', 'admin@gammax.com'),
 ];
