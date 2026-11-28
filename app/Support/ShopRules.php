@@ -180,6 +180,8 @@ class ShopRules
                 'currencies'       => self::payCurrencies(),         // the customer can switch between these
                 'merchant_name'    => config('bakong.merchant_name', 'GAMMAX'),
             ],
+            // Contact page and footer (empty = not shown)
+            'contact'                => array_map(fn ($v) => filled($v) ? $v : null, (array) config('shop.contact', [])),
             'provinces'              => collect(self::provinces())->map(function (string $name) {
                 $zone = self::zone($name);
 

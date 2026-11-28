@@ -17,3 +17,10 @@ Schedule::command('orders:check-khqr')->everyMinute()->withoutOverlapping();
 
 // KHQR orders not paid in time are cancelled and their stock goes back (Bakong is asked one last time)
 Schedule::command('orders:cancel-unpaid')->everyFifteenMinutes()->withoutOverlapping();
+
+// "Pay soon or the order is cancelled": one reminder 3 hours before the deadline
+Schedule::command('orders:remind-unpaid')->everyFifteenMinutes()->withoutOverlapping();
+
+// Telegram bot without a webhook: read customers pressing Start
+Schedule::command('telegram:poll')->everyMinute()->withoutOverlapping()
+    ->when(fn () => filled(config('telegram.bot_token')) && blank(config('telegram.webhook_secret')));

@@ -35,5 +35,9 @@
         <!-- Never call the real Bakong from tests, even when .env has a token -->
         <env name="BAKONG_TOKEN" value=""/>
         <env name="BAKONG_ACCOUNT_ID" value=""/>
+        <!-- and never send real Telegram messages -->
+        <env name="TELEGRAM_BOT_TOKEN" value=""/>
+        <env name="TELEGRAM_BOT_USERNAME" value=""/>
+        <env name="TELEGRAM_WEBHOOK_SECRET" value=""/>
     </php>
 </phpunit>
