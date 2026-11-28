@@ -15,6 +15,12 @@ class AdminOrderResource extends OrderResource
             'channel'       => $this->channel,
             'fulfillment'   => $this->fulfillment,
             'payments'      => PaymentResource::collection($this->whenLoaded('payments')),
+            // Bakong KHQR payments that did not match their QR (amount, currency, account): check them by hand
+            'khqr_problems' => $this->whenLoaded('khqrCodes', fn () => $this->khqrCodes->map(fn ($code) => [
+                'problem'       => $code->problem,
+                'payer_account' => $code->payer_account,
+                'at'            => $code->updated_at?->toIso8601String(),
+            ])->values()),
             'created_by'    => $this->whenLoaded('creator', fn () => $this->creator ? [
                 'id'   => $this->creator->id,
                 'name' => $this->creator->name,

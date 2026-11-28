@@ -84,9 +84,17 @@ class ShopRules
         }
 
         $rate = (float) config('shop.khqr.khr_per_usd', 4100);
-        $riel = $totalCents * $rate / 100;
 
-        return [(float) (ceil($riel / 100) * 100), 'KHR', $rate];
+        return [self::rielFor($totalCents, $rate), 'KHR', $rate];
+    }
+
+    /** Dollars (in cents) to riel, rounded UP to 100 riel: the smallest note in use. */
+    public static function rielFor(int $cents, float $rate): float
+    {
+        // round() first: 19.99 x 4100 must not become 81,959.0000001 and round up one step too far
+        $riel = round($cents * $rate / 100, 4);
+
+        return (float) (ceil($riel / 100) * 100);
     }
 
     public static function khqrCurrency(): string
@@ -125,6 +133,10 @@ class ShopRules
                 'currency'         => self::khqrCurrency(),
                 'khr_per_usd'      => (int) config('shop.khqr.khr_per_usd', 4100),
                 'pay_within_hours' => self::payWithinHours(),
+                // Bakong set up: a QR per order with the amount, paid orders confirm by themselves
+                'dynamic'          => filled(config('bakong.token')) && filled(config('bakong.account_id')),
+                'currencies'       => (array) config('bakong.currencies', ['USD', 'KHR']),
+                'merchant_name'    => config('bakong.merchant_name', 'GAMMAX'),
             ],
             'provinces'              => collect(self::provinces())->map(function (string $name) {
                 $zone = self::zone($name);

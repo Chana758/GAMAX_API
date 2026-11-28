@@ -69,6 +69,8 @@ class Order extends Model
         'ship_email',
         'ship_province',
         'ship_address',
+        'ship_latitude',
+        'ship_longitude',
         'note',
         'subtotal',
         'discount',
@@ -102,6 +104,8 @@ class Order extends Model
         'shipping_fee' => 'decimal:2',
         'cod_fee'      => 'decimal:2',
         'total'        => 'decimal:2',
+        'ship_latitude'  => 'float',
+        'ship_longitude' => 'float',
         'payment_amount'       => 'decimal:2',
         'payment_exchange_rate' => 'decimal:4',
         'payment_due_at'       => 'datetime',
@@ -127,6 +131,27 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->orderBy('id');
+    }
+
+    /** QRs made for this order by Bakong KHQR (KhqrPaymentService). */
+    public function khqrCodes(): HasMany
+    {
+        return $this->hasMany(KhqrCode::class);
+    }
+
+    /** Google Maps link to the pinned delivery spot, or null when no pin. */
+    public function mapUrl(): ?string
+    {
+        return self::mapsLink($this->ship_latitude, $this->ship_longitude);
+    }
+
+    public static function mapsLink(?float $latitude, ?float $longitude): ?string
+    {
+        if ($latitude === null || $longitude === null) {
+            return null;
+        }
+
+        return 'https://www.google.com/maps/search/?api=1&query=' . round($latitude, 7) . ',' . round($longitude, 7);
     }
 
     /** Staff member who created the order (counter / Telegram / phone sales). */

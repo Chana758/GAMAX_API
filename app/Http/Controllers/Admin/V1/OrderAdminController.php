@@ -240,6 +240,7 @@ class OrderAdminController extends Controller
             'message'          => $message,
             'data'             => new AdminOrderResource($order->load([
                 'items.product:id,slug', 'user:id,name,email,phone', 'payments.recorder:id,name', 'creator:id,name',
+                'khqrCodes' => fn ($q) => $q->whereNotNull('problem')->latest('id'),
             ])),
             'customer_summary' => $this->customerSummary($order),
         ], $status);

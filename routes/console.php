@@ -12,5 +12,8 @@ Artisan::command('inspire', function () {
 // Remove orphan uploads every night at 03:00
 Schedule::command('images:cleanup-orphans')->dailyAt('03:00');
 
-// KHQR orders not paid in time are cancelled and their stock goes back
+// Bakong KHQR: confirm orders paid while the payment page was closed
+Schedule::command('orders:check-khqr')->everyMinute()->withoutOverlapping();
+
+// KHQR orders not paid in time are cancelled and their stock goes back (Bakong is asked one last time)
 Schedule::command('orders:cancel-unpaid')->everyFifteenMinutes()->withoutOverlapping();

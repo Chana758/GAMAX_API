@@ -19,8 +19,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class OrderService
 {
-    public function __construct(private readonly OrderPaymentService $payments)
-    {
+    public function __construct(
+        private readonly OrderPaymentService $payments,
+        private readonly KhqrPaymentService $khqr,
+    ) {
     }
 
     /** Totals for the checkout review step. Saves nothing. */
@@ -81,6 +83,8 @@ class OrderService
                 'ship_email'     => $address->email ?? $user->email,
                 'ship_province'  => $address->province,
                 'ship_address'   => $address->address,
+                'ship_latitude'  => $address->latitude,
+                'ship_longitude' => $address->longitude,
                 'note'           => $data['note'] ?? null,
                 'subtotal'       => $quote['subtotal'],
                 'discount'       => $quote['discount'],
@@ -177,7 +181,14 @@ class OrderService
             ->orderBy('id')
             ->pluck('id');
 
+        // Ask Bakong one last time (one request for all, outside the locks). Paid, or no answer: keep
+        $keep = array_flip($this->khqr->ordersToKeep($ids->all()));
+
         foreach ($ids as $id) {
+            if (isset($keep[$id])) {
+                continue;
+            }
+
             DB::transaction(function () use ($id, &$cancelled) {
                 $order = Order::whereKey($id)->lockForUpdate()->first();
 

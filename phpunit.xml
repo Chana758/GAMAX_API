@@ -32,5 +32,8 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Never call the real Bakong from tests, even when .env has a token -->
+        <env name="BAKONG_TOKEN" value=""/>
+        <env name="BAKONG_ACCOUNT_ID" value=""/>
     </php>
 </phpunit>

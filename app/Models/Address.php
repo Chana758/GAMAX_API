@@ -14,11 +14,15 @@ class Address extends Model
         'email',
         'province',
         'address',
+        'latitude',
+        'longitude',
         'is_default',
     ];
 
     protected $casts = [
         'is_default' => 'boolean',
+        'latitude'   => 'float',
+        'longitude'  => 'float',
     ];
 
     public function user(): BelongsTo
