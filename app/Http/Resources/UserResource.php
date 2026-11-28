@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'phone'      => $this->phone,
             'avatar'     => $this->avatar,
             'is_active'  => $this->is_active,
+            'email_verified' => $this->email_verified_at !== null,
             'roles'      => $this->whenLoaded('roles', fn () => $this->roles->pluck('name')),
             'created_at' => $this->created_at,
         ];
