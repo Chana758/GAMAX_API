@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\V1\ImageUploadController;
 use App\Http\Controllers\Admin\V1\OrderAdminController;
 use App\Http\Controllers\Admin\V1\ProductAdminController;
 use App\Http\Controllers\Admin\V1\ProductVariantAdminController;
+use App\Http\Controllers\Admin\V1\SettingsAdminController;
 use App\Http\Controllers\Admin\V1\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +34,10 @@ Route::prefix('admin')
         Route::post('banners/reorder', [BannerAdminController::class, 'reorder']);
         Route::apiResource('banners', BannerAdminController::class);
         Route::apiResource('coupons', CouponAdminController::class);
+
+        // Riel rate and the payment currency asked first
+        Route::get('settings/payments', [SettingsAdminController::class, 'payments']);
+        Route::put('settings/payments', [SettingsAdminController::class, 'updatePayments']);
         Route::apiResource('products', ProductAdminController::class);
         Route::apiResource('products.variants', ProductVariantAdminController::class)->shallow();
 

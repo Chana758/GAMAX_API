@@ -7,6 +7,7 @@ use App\Http\Resources\OrderResource;
 use App\Models\KhqrCode;
 use App\Models\Order;
 use App\Services\KhqrPaymentService;
+use App\Support\ShopRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ class KhqrController extends Controller
 
         $request->merge(['currency' => strtoupper((string) $request->input('currency'))]);
         $data = $request->validate([
-            'currency' => ['required', 'string', Rule::in((array) config('bakong.currencies'))],
+            'currency' => ['required', 'string', Rule::in(ShopRules::payCurrencies())],
         ]);
 
         $code = $this->khqr->qrFor($order, $data['currency']);
