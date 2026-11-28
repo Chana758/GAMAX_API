@@ -110,4 +110,23 @@ return [
     | contact emails for the admin go here, so use a real inbox.
     */
     'admin_email' => env('ADMIN_EMAIL', 'admin@gammax.com'),
+
+    // Days in reports and messages are counted in the shop's time
+    'timezone' => env('SHOP_TIMEZONE', 'Asia/Phnom_Penh'),
+
+    // Staff get a Telegram alert when an order leaves this many units or fewer of an option (0 = off)
+    'low_stock_at' => (int) env('SHOP_LOW_STOCK_AT', 3),
+
+    /*
+    | Promises shown to customers (FAQs, About, Terms, checkout). SAMPLE wording:
+    | the owner confirms them, then changes them in Admin > Settings.
+    */
+    'policy' => [
+        'warranty'               => "Every product comes with the official manufacturer's warranty. The period depends on the brand and model (usually 1–2 years): ask us before you buy and we'll confirm it. Keep your order number as proof of purchase, and we help you with any warranty claim.",
+        'warranty_short'         => "Every product has the official manufacturer's warranty, and we help you with claims.",
+        'return_days'            => 7,
+        'pc_setup'               => 'Yes. Every PC we build for you is set up before delivery: we install Windows and the drivers and test it, with no charge for the setup.',
+        'inspect'                => 'You may inspect the item on delivery and refuse it if it is damaged or not as ordered.',
+        'refund_if_shop_cancels' => '100% refund if we cancel the order, the item is out of stock, or we do not ship within 7 days.',
+    ],
 ];

@@ -3,11 +3,16 @@
 use App\Http\Controllers\Admin\V1\BannerAdminController;
 use App\Http\Controllers\Admin\V1\BrandAdminController;
 use App\Http\Controllers\Admin\V1\CategoryAdminController;
+use App\Http\Controllers\Admin\V1\ContactMessageAdminController;
+use App\Http\Controllers\Admin\V1\ReportAdminController;
+use App\Http\Controllers\Admin\V1\UserAdminController;
 use App\Http\Controllers\Admin\V1\CouponAdminController;
 use App\Http\Controllers\Admin\V1\ImageUploadController;
 use App\Http\Controllers\Admin\V1\OrderAdminController;
 use App\Http\Controllers\Admin\V1\ProductAdminController;
 use App\Http\Controllers\Admin\V1\ProductVariantAdminController;
+use App\Http\Controllers\Admin\V1\QuestionAdminController;
+use App\Http\Controllers\Admin\V1\ReviewAdminController;
 use App\Http\Controllers\Admin\V1\SettingsAdminController;
 use App\Http\Controllers\Admin\V1\DashboardController;
 use Illuminate\Support\Facades\Route;
@@ -35,9 +40,27 @@ Route::prefix('admin')
         Route::apiResource('banners', BannerAdminController::class);
         Route::apiResource('coupons', CouponAdminController::class);
 
+        // Reviews: staff hide/show, admins delete. Questions: staff answer.
+        Route::get('reviews',               [ReviewAdminController::class, 'index'])->middleware('permission:review.view');
+        Route::patch('reviews/{review}',    [ReviewAdminController::class, 'update'])->middleware('permission:review.update');
+        Route::delete('reviews/{review}',   [ReviewAdminController::class, 'destroy'])->middleware('permission:review.delete');
+        Route::get('questions',             [QuestionAdminController::class, 'index'])->middleware('permission:question.view');
+        Route::patch('questions/{question}',  [QuestionAdminController::class, 'update'])->middleware('permission:question.update');
+        Route::delete('questions/{question}', [QuestionAdminController::class, 'destroy'])->middleware('permission:question.delete');
+
+        // Contact page messages, accounts, sales report
+        Route::get('contact-messages',             [ContactMessageAdminController::class, 'index'])->middleware('permission:message.view');
+        Route::patch('contact-messages/{message}', [ContactMessageAdminController::class, 'update'])->middleware('permission:message.update');
+        Route::get('users',                        [UserAdminController::class, 'index'])->middleware('permission:user.view');
+        Route::patch('users/{user}',               [UserAdminController::class, 'update'])->middleware('permission:user.update');
+        Route::get('reports/sales',                [ReportAdminController::class, 'sales'])->middleware('permission:report.view');
+
         // Riel rate and the payment currency asked first
         Route::get('settings/payments', [SettingsAdminController::class, 'payments']);
         Route::put('settings/payments', [SettingsAdminController::class, 'updatePayments']);
+        // Delivery, orders, shop info, low-stock alert, promises
+        Route::get('settings/shop', [SettingsAdminController::class, 'shop']);
+        Route::put('settings/shop', [SettingsAdminController::class, 'updateShop']);
         Route::apiResource('products', ProductAdminController::class);
         Route::apiResource('products.variants', ProductVariantAdminController::class)->shallow();
 

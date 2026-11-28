@@ -182,6 +182,8 @@ class ShopRules
             ],
             // Contact page and footer (empty = not shown)
             'contact'                => array_map(fn ($v) => filled($v) ? $v : null, (array) config('shop.contact', [])),
+            'policy'                 => (array) config('shop.policy', []),
+            'max_addresses'          => (int) config('shop.max_addresses', 10),
             'provinces'              => collect(self::provinces())->map(function (string $name) {
                 $zone = self::zone($name);
 
