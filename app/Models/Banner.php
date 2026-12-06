@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** A home page slide (see the create_banners_table migration). */
 class Banner extends Model
 {
+    use LogsActivity;
+
+    /** Changes to these fields made in the admin are written to Admin > Activity log. */
+    public const LOGGED = ['title', 'subtitle', 'badge', 'button_text', 'link', 'image', 'mobile_image', 'is_active', 'starts_at', 'ends_at'];
+
     /** The storefront never shows more slides than this. */
     public const MAX_VISIBLE = 5;
 

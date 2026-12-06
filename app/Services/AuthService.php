@@ -22,6 +22,7 @@ class AuthService {
         if(method_exists($user,'assignRole')){
             $user -> assignRole('customer');
         }
+        $user->sendEmailVerificationNotification(); // "confirm your email" (queued)
         $token = $user->createToken('auth_token')->plainTextToken;
         return [$user, $token];
     }

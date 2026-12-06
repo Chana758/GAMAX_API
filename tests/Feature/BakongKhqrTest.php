@@ -34,6 +34,9 @@ class BakongKhqrTest extends TestCase
     /** The MD5 list answer says "SUCCESS" without the transaction details */
     private bool $listWithoutDetails = false;
 
+    /** This token may not use the MD5 list (HTTP 403), but single QRs work */
+    private bool $listRefused = false;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -68,6 +71,9 @@ class BakongKhqrTest extends TestCase
             }
             if (str_ends_with($request->url(), '/v1/check_bakong_account')) {
                 return Http::response(['responseCode' => 0, 'responseMessage' => 'Account ID exists', 'errorCode' => null, 'data' => null]);
+            }
+            if ($this->listRefused && str_ends_with($request->url(), '/v1/check_transaction_by_md5_list')) {
+                return Http::response(['responseCode' => 1, 'errorCode' => 6, 'responseMessage' => 'Forbidden'], 403);
             }
             if (str_ends_with($request->url(), '/v1/check_transaction_by_md5_list')) {
                 return Http::response(['responseCode' => 0, 'responseMessage' => 'Success', 'errorCode' => null, 'data' => array_map(
@@ -392,6 +398,29 @@ class BakongKhqrTest extends TestCase
         Http::assertSentCount(2); // the list, then the details of the paid one
         $this->assertSame(Order::CONFIRMED, Order::where('number', $paidNumber)->value('status'));
         $this->assertSame(self::HASH, Payment::sole()->reference);
+    }
+
+    public function test_when_the_md5_list_is_refused_each_qr_is_asked_on_its_own(): void
+    {
+        $this->listRefused = true;
+        $other = $this->placeKhqr();
+        $this->qr($other, 'KHR');
+        $mine = $this->placeKhqr(); // signed in as this customer from here on
+        $myCode = $this->qr($mine, 'USD');
+        $this->paid($myCode);
+
+        // The list is refused (403): both QRs are then asked one by one and the paid order confirms
+        $this->postJson("/api/v1/orders/{$mine}/khqr/check")->assertJsonPath('data.status', 'paid');
+        $this->assertSame(Order::CONFIRMED, Order::where('number', $mine)->value('status'));
+        Http::assertSentCount(3);
+
+        // From then on the list is not tried, and a page asks only about its own newest QR
+        $next = $this->placeKhqr();
+        $this->qr($next, 'KHR');
+        $this->qr($next, 'USD');
+        $this->postJson("/api/v1/orders/{$next}/khqr/check")->assertJsonPath('data.status', 'unpaid');
+        Http::assertSentCount(4);
+        $this->assertCount(1, Http::recorded(fn (Request $r) => str_ends_with($r->url(), '/v1/check_transaction_by_md5_list')));
     }
 
     public function test_bakong_is_asked_at_most_every_30_seconds(): void

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use App\Support\ShopRules;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A promo code (see the create_coupons_table migration and CouponService). */
 class Coupon extends Model
 {
+    use LogsActivity;
+
+    /** Changes to these fields made in the admin are written to Admin > Activity log. */
+    public const LOGGED = ['code', 'description', 'type', 'value', 'max_discount', 'min_subtotal', 'free_shipping', 'starts_at', 'ends_at', 'usage_limit', 'per_customer_limit', 'is_active'];
+
     public const PERCENT = 'percent';
     public const FIXED = 'fixed';
     public const TYPES = [self::PERCENT, self::FIXED];

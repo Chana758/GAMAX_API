@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\ActivityLog;
 use App\Support\ShopRules;
 use App\Support\ShopSettings;
 use Illuminate\Validation\ValidationException;
@@ -44,12 +45,16 @@ class SettingsAdminController extends Controller
             'default_currency.in' => 'The shop\'s account does not take this currency.',
         ]);
 
+        $before = ['khr_per_usd' => ShopRules::khrPerUsd(), 'default_currency' => ShopRules::khqrCurrency()];
+
         if (array_key_exists('khr_per_usd', $data)) {
             Setting::put(Setting::KHR_PER_USD, round((float) $data['khr_per_usd'], 2), $request->user());
         }
         if (array_key_exists('default_currency', $data)) {
             Setting::put(Setting::DEFAULT_PAY_CURRENCY, $data['default_currency'], $request->user());
         }
+
+        ActivityLog::settings('payment', $before, ['khr_per_usd' => ShopRules::khrPerUsd(), 'default_currency' => ShopRules::khqrCurrency()]);
 
         return response()->json([
             'success' => true,

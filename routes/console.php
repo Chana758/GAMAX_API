@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Models\Activity;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -11,6 +12,9 @@ Artisan::command('inspire', function () {
 
 // Remove orphan uploads every night at 03:00
 Schedule::command('images:cleanup-orphans')->dailyAt('03:00');
+
+// Activity log keeps one year
+Schedule::command('model:prune', ['--model' => [Activity::class]])->dailyAt('03:30');
 
 // Bakong KHQR: confirm orders paid while the payment page was closed
 Schedule::command('orders:check-khqr')->everyMinute()->withoutOverlapping();
@@ -24,3 +28,6 @@ Schedule::command('orders:remind-unpaid')->everyFifteenMinutes()->withoutOverlap
 // Telegram bot without a webhook: read customers pressing Start
 Schedule::command('telegram:poll')->everyMinute()->withoutOverlapping()
     ->when(fn () => filled(config('telegram.bot_token')) && blank(config('telegram.webhook_secret')));
+
+// Back-in-stock emails (they also go out at once when staff restock; this catches anything missed)
+Schedule::command('stock-alerts:send')->everyTenMinutes()->withoutOverlapping();

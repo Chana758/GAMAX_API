@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\V1\ActivityAdminController;
 use App\Http\Controllers\Admin\V1\BannerAdminController;
 use App\Http\Controllers\Admin\V1\BrandAdminController;
 use App\Http\Controllers\Admin\V1\CategoryAdminController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Admin\V1\ProductVariantAdminController;
 use App\Http\Controllers\Admin\V1\QuestionAdminController;
 use App\Http\Controllers\Admin\V1\ReviewAdminController;
 use App\Http\Controllers\Admin\V1\SettingsAdminController;
+use App\Http\Controllers\Admin\V1\StockAlertAdminController;
 use App\Http\Controllers\Admin\V1\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,12 @@ Route::prefix('admin')
         Route::get('users',                        [UserAdminController::class, 'index'])->middleware('permission:user.view');
         Route::patch('users/{user}',               [UserAdminController::class, 'update'])->middleware('permission:user.update');
         Route::get('reports/sales',                [ReportAdminController::class, 'sales'])->middleware('permission:report.view');
+
+        // "Notify me when it's back" requests, and who changed what in the admin
+        Route::get('stock-alerts',                    [StockAlertAdminController::class, 'index'])->middleware('permission:stock_alert.view');
+        Route::get('stock-alerts/variants/{variant}', [StockAlertAdminController::class, 'show'])->middleware('permission:stock_alert.view');
+        Route::delete('stock-alerts/{alert}',         [StockAlertAdminController::class, 'destroy'])->middleware('permission:stock_alert.delete');
+        Route::get('activity',                        [ActivityAdminController::class, 'index'])->middleware('permission:activity.view');
 
         // Riel rate and the payment currency asked first
         Route::get('settings/payments', [SettingsAdminController::class, 'payments']);

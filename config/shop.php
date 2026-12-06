@@ -76,11 +76,11 @@ return [
     | so the customer types the riel amount shown on the payment screen.
     */
     'khqr' => [
-        'account_name'     => 'SAM CHANNA', 
+        'account_name'     => 'SAM CHANNA',
         'bank'             => 'ACLEDA',
-        'currency'         => 'KHR',         
-        'khr_per_usd'      => 4100,          
-        'pay_within_hours' => 24,           
+        'currency'         => 'KHR',
+        'khr_per_usd'      => 4100,
+        'pay_within_hours' => 24,
     ],
 
     // Highest order total accepted as Cash on Delivery (null = no limit)
@@ -110,6 +110,17 @@ return [
     | contact emails for the admin go here, so use a real inbox.
     */
     'admin_email' => env('ADMIN_EMAIL', 'admin@gammax.com'),
+
+    /*
+    | Fallback staff recipients for order / contact alerts, used ONLY when no
+    | active user has the admin or staff role. Comma-separated user IDs in .env,
+    | e.g. SHOP_STAFF_IDS=5,6. Empty by default so customers can never receive
+    | staff alerts by accident.
+    */
+    'staff_ids' => array_values(array_filter(array_map(
+        'intval',
+        explode(',', (string) env('SHOP_STAFF_IDS', ''))
+    ))),
 
     // Days in reports and messages are counted in the shop's time
     'timezone' => env('SHOP_TIMEZONE', 'Asia/Phnom_Penh'),

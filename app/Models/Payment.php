@@ -20,6 +20,15 @@ class Payment extends Model
     // How the money moved
     public const METHODS = ['khqr', 'cash', 'card', 'bank_transfer', 'cod'];
 
+    // How each method is written in messages to staff
+    public const METHOD_LABELS = [
+        'khqr'          => 'KHQR (Bakong)',
+        'cash'          => 'cash',
+        'card'          => 'card',
+        'bank_transfer' => 'bank transfer',
+        'cod'           => 'cash on delivery',
+    ];
+
     // Who issued the reference when staff don't say: one transaction per provider + reference
     public const DEFAULT_PROVIDERS = [
         'khqr'          => 'bakong',   // Bakong transaction hash

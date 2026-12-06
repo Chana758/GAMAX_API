@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLog;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -60,6 +61,9 @@ class UserAdminController extends Controller
             throw ValidationException::withMessages(['user' => 'You cannot block yourself or change your own role.']);
         }
 
+        $oldActive = (bool) $user->is_active;
+        $oldRole = $user->roles()->pluck('name')->first() ?? 'customer';
+
         if (array_key_exists('is_active', $data)) {
             $user->forceFill(['is_active' => $data['is_active']])->save();
             if (! $data['is_active']) {
@@ -69,6 +73,14 @@ class UserAdminController extends Controller
 
         if (isset($data['role'])) {
             $user->syncRoles([$data['role']]);
+        }
+
+        if (array_key_exists('is_active', $data) && (bool) $data['is_active'] !== $oldActive) {
+            ActivityLog::record($data['is_active'] ? 'user.unblocked' : 'user.blocked', $user,
+                ($data['is_active'] ? 'Unblocked' : 'Blocked')." {$user->name} ({$user->email})", ['is_active' => [$oldActive, (bool) $data['is_active']]]);
+        }
+        if (isset($data['role']) && $data['role'] !== $oldRole) {
+            ActivityLog::record('user.role_changed', $user, "Changed {$user->name}'s role from {$oldRole} to {$data['role']}", ['role' => [$oldRole, $data['role']]]);
         }
 
         $user->load('roles:id,name')->loadCount('orders');

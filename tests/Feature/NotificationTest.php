@@ -264,12 +264,25 @@ class NotificationTest extends TestCase
 
         $customer = $this->actingAsRole('customer');
         $cod = $this->place($customer, 'cod');
-        Http::assertSent(fn (Request $r) => $r['chat_id'] === '777' && str_contains($r['text'], "New order {$cod}") && str_contains($r['text'], 'Call'));
+        $order = Order::where('number', $cod)->firstOrFail();
+        // Who ordered, where it goes, what is in it
+        Http::assertSent(fn (Request $r) => $r['chat_id'] === '777' && str_contains($r['text'], "New order {$cod}") && str_contains($r['text'], 'Call')
+            && str_contains($r['text'], $order->ship_phone) && str_contains($r['text'], $order->ship_province)
+            && str_contains($r['text'], $order->items()->first()->product_name) && str_contains($r['text'], 'Total $'));
 
         $khqr = $this->place($customer);
         Sanctum::actingAs($customer);
         $this->postJson("/api/v1/orders/{$khqr}/payment")->assertOk(); // "I've paid"
         Http::assertSent(fn (Request $r) => $r['chat_id'] === '777' && str_contains($r['text'], "Payment to check: {$khqr}"));
+
+        // Staff record the money: the alert says who paid, how much and the reference
+        Sanctum::actingAs($staff);
+        $total = (float) Order::where('number', $khqr)->value('total');
+        $this->postJson("/api/v1/admin/orders/{$khqr}/payments", [
+            'method' => 'khqr', 'currency' => 'USD', 'amount' => $total, 'reference' => 'ACL-778899', 'payer_name' => 'Sok Dara',
+        ])->assertCreated();
+        Http::assertSent(fn (Request $r) => $r['chat_id'] === '777' && str_contains($r['text'], "Paid: {$khqr}")
+            && str_contains($r['text'], 'Sok Dara') && str_contains($r['text'], 'ACL-778899') && str_contains($r['text'], 'Recorded by'));
     }
 
     public function test_the_contact_page_emails_the_shop(): void

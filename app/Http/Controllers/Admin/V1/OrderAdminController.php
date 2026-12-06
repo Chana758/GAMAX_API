@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin\V1;
 
 use App\Http\Controllers\Controller;
+use App\Support\ActivityLog;
 use App\Http\Requests\RecordPaymentRequest;
 use App\Http\Requests\UpdateOrderRequest;
 use App\Http\Resources\AdminOrderResource;
@@ -220,7 +221,9 @@ class OrderAdminController extends Controller
     /** POST /admin/orders/{number}/payments — money received (permission payment.record) */
     public function storePayment(RecordPaymentRequest $request, Order $order): JsonResponse
     {
-        $order = $this->payments->record($order, $request->validated(), $request->user());
+        $data = $request->validated();
+        $order = $this->payments->record($order, $data, $request->user());
+        ActivityLog::record('payment.recorded', $order, 'Recorded a payment of '.self::money($data)." on order {$order->number}", self::paymentChanges($data));
 
         return $this->orderResponse($order, 'Payment recorded.', Response::HTTP_CREATED);
     }
@@ -228,9 +231,28 @@ class OrderAdminController extends Controller
     /** POST /admin/orders/{number}/refunds — money given back (permission payment.refund) */
     public function storeRefund(RecordPaymentRequest $request, Order $order): JsonResponse
     {
-        $order = $this->payments->refund($order, $request->validated(), $request->user());
+        $data = $request->validated();
+        $order = $this->payments->refund($order, $data, $request->user());
+        ActivityLog::record('payment.refunded', $order, 'Recorded a refund of '.self::money($data)." on order {$order->number}", self::paymentChanges($data));
 
         return $this->orderResponse($order, 'Refund recorded.', Response::HTTP_CREATED);
+    }
+
+    /** "$25.00 (KHQR)" or "102,500 KHR (cash)" for the activity log */
+    private static function money(array $data): string
+    {
+        $amount = ($data['currency'] ?? 'USD') === 'KHR'
+            ? number_format((float) ($data['amount_received'] ?? 0)).' KHR'
+            : '$'.number_format((float) ($data['amount'] ?? 0), 2);
+
+        return $amount.' ('.str_replace('_', ' ', (string) ($data['method'] ?? '')).')';
+    }
+
+    private static function paymentChanges(array $data): array
+    {
+        $keep = array_intersect_key($data, array_flip(['method', 'currency', 'amount', 'amount_received', 'exchange_rate', 'provider', 'reference', 'note']));
+
+        return array_map(fn ($v) => [null, $v], array_filter($keep, fn ($v) => $v !== null && $v !== ''));
     }
 
     private function orderResponse(Order $order, ?string $message = null, int $status = Response::HTTP_OK): JsonResponse

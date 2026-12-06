@@ -21,6 +21,10 @@ class UserResource extends JsonResource
             'is_active'  => $this->is_active,
             'email_verified' => $this->email_verified_at !== null,
             'roles'      => $this->whenLoaded('roles', fn () => $this->roles->pluck('name')),
+            // Admin menu: what this staff member may do (permissions of their role). Empty for customers.
+            'permissions' => $this->whenLoaded('roles', fn () => $this->roles->whereIn('name', ['admin', 'staff'])->isNotEmpty()
+                ? $this->getAllPermissions()->pluck('name')->sort()->values()
+                : []),
             'created_at' => $this->created_at,
         ];
     }

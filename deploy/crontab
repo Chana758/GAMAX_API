@@ -1,0 +1,5 @@
+# sudo crontab -u www-data -e   and paste these lines
+# Laravel's scheduler: KHQR checks, unpaid-order cancels and reminders, back-in-stock emails, Telegram polling
+* * * * * cd /var/www/gammax/api && php artisan schedule:run >> /dev/null 2>&1
+# Database backup every night at 02:30 (keeps 14 days)
+30 2 * * * /var/www/gammax/api/deploy/backup-db.sh >> /var/www/gammax/api/storage/logs/backup.log 2>&1

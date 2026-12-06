@@ -56,6 +56,7 @@ class ShopSettings
     /** Save some of the editable values (the rest stay as they are) and use them at once. */
     public static function save(array $changes, ?User $by = null): void
     {
+        $before = self::inUse();
         $saved = Setting::get(self::KEY, []);
         $saved = is_array($saved) ? $saved : [];
 
@@ -67,6 +68,19 @@ class ShopSettings
 
         Setting::put(self::KEY, $saved, $by);
         self::apply();
+
+        ActivityLog::settings('shop', $before, self::inUse());
+    }
+
+    /** The editable values in use right now: [key => value] */
+    private static function inUse(): array
+    {
+        $values = [];
+        foreach (self::EDITABLE as $key) {
+            $values[$key] = config("shop.{$key}");
+        }
+
+        return $values;
     }
 
     /** What Admin > Settings shows: the values in use now. */
