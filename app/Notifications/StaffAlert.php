@@ -154,22 +154,22 @@ class StaffAlert extends Notification implements ShouldQueue
     {
         $isCod = $order->payment_method === 'cod';
 
-        $text = $isCod
-            ? '🛒 <b>NEW COD ORDER</b>'
-            : '🛒 <b>NEW KHQR ORDER</b>';
+        $text = '🛒 <b>New order ' . $this->esc($order->number) . '</b> '
+            . ($isCod ? '(COD)' : '(KHQR)') . "\n\n";
 
-        $text .= "\n\n";
-        $text .= "Order: <b>" . e($order->number) . "</b>\n";
-        $text .= "Total: <b>{$money}</b>\n";
-        $text .= "Payment: <b>" . e(strtoupper((string) $order->payment_method)) . "</b>\n";
-        $text .= "Status: <b>" . e(strtoupper((string) $order->status)) . "</b>\n";
-        $text .= "Customer: " . e((string) $order->ship_name) . "\n";
-        $text .= "Phone: " . e((string) $order->ship_phone) . "\n";
+        // Who ordered, where it goes, what is in it
+        $text .= 'Customer: ' . $this->esc((string) $order->ship_name) . "\n";
+        $text .= 'Phone: ' . $this->esc((string) $order->ship_phone) . "\n";
+        $text .= 'Province: ' . $this->esc((string) $order->ship_province) . "\n\n";
 
-        $text .= "\n";
+        $text .= "Items:\n" . $this->itemLines($order) . "\n\n";
+
+        $text .= '<b>Total ' . $money . "</b>\n";
+        $text .= 'Payment: ' . $this->esc(strtoupper((string) $order->payment_method)) . "\n";
+        $text .= 'Status: ' . $this->esc(strtoupper((string) $order->status)) . "\n\n";
 
         $text .= $isCod
-            ? '☎️ Please contact the customer to confirm this COD order.'
+            ? '☎️ Call the customer to confirm this COD order.'
             : '💳 Waiting for the customer to complete KHQR payment.';
 
         return $text;
@@ -177,74 +177,98 @@ class StaffAlert extends Notification implements ShouldQueue
 
     private function paidText(Order $order, string $money): string
     {
-        $order->loadMissing('payments.recorder:id,name');
+        $order->load('payments.recorder:id,name');
 
         $payment = $order->payments->sortByDesc('id')->first();
 
-        $text = "💰 <b>PAYMENT RECEIVED</b>\n\n";
-        $text .= "Order: <b>" . e($order->number) . "</b>\n";
-        $text .= "Order total: <b>{$money}</b>\n";
+        $text = '💰 <b>Paid: ' . $this->esc($order->number) . "</b>\n\n";
+        $text .= 'Order total: <b>' . $money . "</b>\n";
 
         if ($payment) {
             $amount = (float) ($payment->amount_received ?? $payment->amount ?? 0);
             $currency = $payment->currency ?? 'USD';
 
-            $text .= "Received: <b>"
+            $text .= 'Received: <b>'
                 . number_format($amount, 2)
                 . ' '
-                . e($currency)
+                . $this->esc((string) $currency)
                 . "</b>\n";
 
-            $text .= "Method: <b>"
-                . e(strtoupper((string) $payment->method))
+            $text .= 'Method: <b>'
+                . $this->esc(strtoupper((string) $payment->method))
                 . "</b>\n";
+
+            if ($payment->payer_name ?? null) {
+                $text .= 'Payer: ' . $this->esc((string) $payment->payer_name) . "\n";
+            }
 
             if ($payment->reference) {
-                $text .= "Reference: <code>"
-                    . e((string) $payment->reference)
+                $text .= 'Reference: <code>'
+                    . $this->esc((string) $payment->reference)
                     . "</code>\n";
             }
 
             if ($payment->recorder) {
-                $text .= "Recorded by: "
-                    . e((string) $payment->recorder->name)
+                $text .= 'Recorded by: '
+                    . $this->esc((string) $payment->recorder->name)
                     . "\n";
             }
         }
 
-        $text .= "Payment status: <b>"
-            . e(strtoupper((string) $order->payment_status))
-            . "</b>\n";
+        $text .= 'Payment status: <b>'
+            . $this->esc(strtoupper((string) $order->payment_status))
+            . "</b>\n\n";
 
-        $text .= "\n";
-
-        if ($order->payment_method === 'cod') {
-            $text .= '📦 COD payment has been recorded. Continue the delivery workflow.';
-        } else {
-            $text .= '✅ Payment confirmed. Continue preparing the order.';
-        }
+        $text .= $order->payment_method === 'cod'
+            ? '📦 COD payment has been recorded. Continue the delivery workflow.'
+            : '✅ Payment confirmed. Continue preparing the order.';
 
         return $text;
     }
 
     private function paymentCheckText(Order $order, string $money): string
     {
-        $text = "🔎 <b>PAYMENT NEEDS CHECKING</b>\n\n";
-        $text .= "Order: <b>" . e($order->number) . "</b>\n";
-        $text .= "Total: <b>{$money}</b>\n";
-        $text .= "Payment status: <b>"
-            . e(strtoupper((string) $order->payment_status))
+        $text = '🔎 <b>Payment to check: ' . $this->esc($order->number) . "</b>\n\n";
+        $text .= 'Total: <b>' . $money . "</b>\n";
+        $text .= 'Payment status: <b>'
+            . $this->esc(strtoupper((string) $order->payment_status))
             . "</b>\n";
 
         if ($order->payment_reference) {
-            $text .= "Reference: <code>"
-                . e((string) $order->payment_reference)
+            $text .= 'Reference: <code>'
+                . $this->esc((string) $order->payment_reference)
                 . "</code>\n";
         }
 
         $text .= "\nPlease verify the payment in the bank app.";
 
         return $text;
+    }
+
+    /** One "• Product × qty" line per item (first 10). */
+    private function itemLines(Order $order): string
+    {
+        $order->loadMissing('items');
+
+        $lines = $order->items->take(10)->map(function ($item) {
+            $qty = (int) ($item->quantity ?? $item->qty ?? 1);
+
+            return '• ' . $this->esc((string) $item->product_name) . ' × ' . max(1, $qty);
+        });
+
+        $extra = $order->items->count() - 10;
+
+        if ($extra > 0) {
+            $lines->push("… and {$extra} more");
+        }
+
+        return $lines->implode("\n");
+    }
+
+    /** Escape for Telegram HTML (only & < > matter). */
+    private function esc(string $value): string
+    {
+        return htmlspecialchars($value, ENT_NOQUOTES, 'UTF-8');
     }
 
     private function contactText(): string
