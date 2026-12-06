@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BakongException;
+use App\Exceptions\BakongForbidden;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -196,11 +197,14 @@ class BakongClient
 
     private function json(Response $response): array
     {
-        if (in_array($response->status(), [401, 403], true)) {
-            throw new BakongException(
-                "Bakong refused the request (HTTP {$response->status()}). Check BAKONG_TOKEN (it expires after ~90 days) "
-                . 'and that this server has a Cambodian IP address.'
+        if ($response->status() === 403) {
+            throw new BakongForbidden(
+                'Bakong refused the request (HTTP 403). Check that this server has a Cambodian IP address '
+                . '(the MD5 list alone being refused is handled: each QR is then checked on its own).'
             );
+        }
+        if ($response->status() === 401) {
+            throw new BakongException('Bakong refused the request (HTTP 401). Check BAKONG_TOKEN (it expires after ~90 days).');
         }
 
         if ($response->status() === 429) {

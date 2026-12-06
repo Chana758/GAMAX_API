@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Exceptions\BakongException;
+use App\Exceptions\BakongForbidden;
 use App\Models\KhqrCode;
 use App\Services\BakongClient;
 use Illuminate\Console\Command;
@@ -64,12 +65,20 @@ class BakongCheck extends Command
             return self::FAILURE;
         }
 
-        $this->line('This check uses 2 requests.');
+        $this->line('This check uses 3 requests.');
 
         try {
             // A made-up MD5: "not found" proves the token and this server's IP are accepted
             $bakong->transactionByMd5(md5('gammax-connection-test-' . now()->timestamp), priority: true);
             $this->info('Bakong accepts requests from this server.');
+
+            // Several QRs in one request: some tokens may not use it (the shop then asks one QR at a time)
+            try {
+                $bakong->transactionsByMd5List([md5('gammax-list-test-a-' . now()->timestamp), md5('gammax-list-test-b-' . now()->timestamp)], priority: true);
+                $this->info('Bakong accepts the MD5 list (several QRs in one request).');
+            } catch (BakongForbidden) {
+                $this->warn('Bakong refuses the MD5 list for this token (HTTP 403): the shop checks each QR on its own instead.');
+            }
 
             if ($bakong->accountExists($account)) {
                 $this->info("Account {$account} exists.");
@@ -105,9 +114,17 @@ class BakongCheck extends Command
         }
 
         try {
-            $found = $codes->count() === 1
-                ? [$codes->first()->md5 => $bakong->transactionByMd5($codes->first()->md5, priority: true)]
-                : $bakong->transactionsByMd5List($codes->pluck('md5')->all(), priority: true);
+            try {
+                $found = $codes->count() === 1
+                    ? [$codes->first()->md5 => $bakong->transactionByMd5($codes->first()->md5, priority: true)]
+                    : $bakong->transactionsByMd5List($codes->pluck('md5')->all(), priority: true);
+            } catch (BakongForbidden $e) {
+                if ($codes->count() === 1) {
+                    throw $e;
+                }
+                $this->warn('Bakong refused the MD5 list: asking each QR on its own (' . $codes->count() . ' requests).');
+                $found = $codes->mapWithKeys(fn ($c) => [$c->md5 => $bakong->transactionByMd5($c->md5, priority: true)])->all();
+            }
         } catch (BakongException $e) {
             $this->error($e->getMessage());
 
@@ -116,7 +133,7 @@ class BakongCheck extends Command
 
         foreach ($codes as $code) {
             $tx = $found[$code->md5] ?? null;
-            $label = "QR #{$code->id} {$code->amount} {$code->currency} (made {$code->created_at->format('H:i')})";
+            $label = "QR #{$code->id} {$code->amount} {$code->currency} (made {$code->created_at->timezone(config('shop.timezone', 'Asia/Phnom_Penh'))->format('H:i')})";
             if ($tx === null) {
                 $this->line("{$label}: not paid");
                 continue;

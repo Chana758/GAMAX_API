@@ -14,7 +14,7 @@ use Spatie\Permission\PermissionRegistrar;
 class RolePermissionSeeder extends Seeder
 {
     /** Resources checked by the Policies and the upload route ("product.view", ...). */
-    private const RESOURCES = ['category', 'brand', 'product', 'variant', 'banner', 'coupon'];
+    private const RESOURCES = ['category', 'brand', 'product', 'variant', 'banner', 'coupon', 'review', 'question'];
 
     private const ACTIONS = ['view', 'create', 'update', 'delete'];
 
@@ -27,7 +27,13 @@ class RolePermissionSeeder extends Seeder
     /** Shop settings (riel rate, payment currency): staff see them, admins change them. */
     private const SETTING_PERMISSIONS = ['setting.view', 'setting.update'];
 
-    private const ADMIN_ONLY = ['payment.refund', 'coupon.create', 'coupon.update', 'setting.update'];
+    /** Contact messages, customer accounts, sales report, back-in-stock waiting list, activity log */
+    private const PEOPLE_PERMISSIONS = [
+        'message.view', 'message.update', 'user.view', 'user.update', 'report.view',
+        'stock_alert.view', 'stock_alert.delete', 'activity.view',
+    ];
+
+    private const ADMIN_ONLY = ['payment.refund', 'coupon.create', 'coupon.update', 'setting.update', 'user.update', 'report.view', 'activity.view'];
 
     public function run(): void
     {
@@ -42,7 +48,7 @@ class RolePermissionSeeder extends Seeder
                 )->name;
             }
         }
-        foreach ([...self::ORDER_PERMISSIONS, ...self::PAYMENT_PERMISSIONS, ...self::SETTING_PERMISSIONS] as $name) {
+        foreach ([...self::ORDER_PERMISSIONS, ...self::PAYMENT_PERMISSIONS, ...self::SETTING_PERMISSIONS, ...self::PEOPLE_PERMISSIONS] as $name) {
             $all[] = Permission::firstOrCreate(['name' => $name, 'guard_name' => 'web'])->name;
         }
 

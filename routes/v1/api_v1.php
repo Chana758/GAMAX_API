@@ -5,16 +5,21 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\EmailVerificationController;
 use App\Http\Controllers\Api\V1\KhqrController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\ProductQuestionController;
+use App\Http\Controllers\Api\V1\ReviewController;
+use App\Http\Controllers\Api\V1\StockAlertController;
+use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\TelegramController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use Illuminate\Support\Facades\Route;
 
-/*
+/* 
 |-------------------------------
 | Public Routes (no token)
 |-------------------------------
@@ -24,6 +29,9 @@ Route::get('categories/{category:slug}', [CategoryController::class, 'show']);
 Route::get('products',                   [ProductController::class, 'index']);
 Route::get('brands',                     [ProductController::class, 'brands']);
 Route::get('products/{product:slug}',    [ProductController::class, 'show']);
+Route::get('products/{product:slug}/reviews',   [ReviewController::class, 'index']);          // + what the visitor may do, if logged in
+Route::get('products/{product:slug}/questions', [ProductQuestionController::class, 'index']);
+Route::post('products/{product:slug}/stock-alerts', [StockAlertController::class, 'store'])->middleware('throttle:10,1'); // "Notify me"
 Route::get('settings',                   [SettingsController::class, 'show']); // delivery fees, payment methods
 Route::get('banners',                    [BannerController::class, 'index']);  // home page slides shown now
 Route::post('contact',                   [ContactController::class, 'store'])->middleware('throttle:5,60'); // Contact page form
@@ -44,8 +52,14 @@ Route::prefix('auth')->group(function () {
         Route::post('/reset-password', [AuthController::class, 'resetPassword']);   // token from that link
     });
 
+    // The link in the "confirm your email" message (no login needed: it is signed)
+    Route::get('/verify-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed:relative', 'throttle:10,1'])
+        ->name('verification.verify');
+
     // Requires Bearer token
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/email/resend', [EmailVerificationController::class, 'resend'])->middleware('throttle:3,10');
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
@@ -57,7 +71,15 @@ Route::prefix('auth')->group(function () {
 |-----------------------------------------------------------
 */
 Route::middleware('auth:sanctum')->group(function () {
+    // Settings > General Profile, Security & Password
+    Route::put('profile',          [ProfileController::class, 'update'])->middleware('throttle:10,1');
+    Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1');
+
     Route::apiResource('addresses', AddressController::class)->except('show');
+
+    // Product page: write/edit a review (buyers who received it), ask a question
+    Route::post('products/{product:slug}/reviews',   [ReviewController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('products/{product:slug}/questions', [ProductQuestionController::class, 'store'])->middleware('throttle:5,10');
 
     Route::get('orders',                        [OrderController::class, 'index']);
     Route::post('orders/quote',                 [OrderController::class, 'quote'])->middleware('throttle:60,1');

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BakongException;
+use App\Exceptions\BakongForbidden;
 use App\Models\KhqrCode;
 use App\Models\Order;
 use App\Models\Payment;
@@ -30,6 +31,11 @@ class KhqrPaymentService
 
     // A payment started just before the QR expired can still arrive a little later
     private const GRACE_MINUTES = 2;
+
+    // Set for a day when Bakong refuses check_transaction_by_md5_list (HTTP 403) but answers
+    // check_transaction_by_md5: QRs are then asked one by one, and a customer's page asks
+    // only about its own newest QR (the scheduler still looks at all of them).
+    public const LIST_REFUSED = 'bakong:md5-list-refused';
 
     public function __construct(
         private readonly BakongClient $bakong,
@@ -131,6 +137,10 @@ class KhqrPaymentService
         $codes = $this->openCodes()
             ->sortByDesc(fn (KhqrCode $c) => $c->order_id === $order->id) // this order first if more than 50
             ->take(BakongClient::BATCH_SIZE);
+        if (Cache::has(self::LIST_REFUSED)) {
+            // One request per QR: only the QR this customer sees now (the newest), to keep within the daily limit
+            $codes = $codes->where('order_id', $order->id)->sortByDesc('id')->take(1)->values();
+        }
         $results = $this->checkCodes($codes);
 
         return $this->statusOf($order, $results);
@@ -216,11 +226,7 @@ class KhqrPaymentService
         }
 
         try {
-            if ($ask->count() === 1) {
-                $found = [$ask->first()->md5 => $this->bakong->transactionByMd5($ask->first()->md5, $priority)];
-            } else {
-                $found = $this->bakong->transactionsByMd5List($ask->pluck('md5')->all(), $priority);
-            }
+            $found = $this->lookUp($ask, $priority);
         } catch (BakongException $e) {
             Log::warning('KHQR check failed', ['codes' => $ask->pluck('id')->all(), 'error' => $e->getMessage()]);
             Cache::put('bakong:last-failed', true, max((int) config('bakong.check_every', 30), 30));
@@ -260,6 +266,40 @@ class KhqrPaymentService
     }
 
     /** The order's answer from the database alone, or null when Bakong has to be asked. */
+    /**
+     * [md5 => null | transaction]: one request (one QR, or the MD5 list for several).
+     * When Bakong refuses the list (HTTP 403) but answers for a single QR, each QR is asked
+     * on its own, and the list is not tried again for a day.
+     */
+    private function lookUp($ask, bool $priority): array
+    {
+        if ($ask->count() === 1) {
+            return [$ask->first()->md5 => $this->bakong->transactionByMd5($ask->first()->md5, $priority)];
+        }
+
+        $listRefused = Cache::has(self::LIST_REFUSED);
+        if (! $listRefused) {
+            try {
+                return $this->bakong->transactionsByMd5List($ask->pluck('md5')->all(), $priority);
+            } catch (BakongForbidden) {
+                $listRefused = true; // maybe only the list: try the QRs one by one below
+            }
+        }
+
+        $found = [];
+        foreach ($ask as $code) {
+            $found[$code->md5] = $this->bakong->transactionByMd5($code->md5, $priority);
+
+            if (! Cache::has(self::LIST_REFUSED)) {
+                // A single QR worked where the list was refused: it is the list, not the IP or token
+                Log::info('Bakong refuses the MD5 list for this token: checking each QR on its own for a day.');
+                Cache::put(self::LIST_REFUSED, true, now()->addDay());
+            }
+        }
+
+        return $found;
+    }
+
     private function knownStatus(Order $order): ?string
     {
         $codes = $order->khqrCodes()->get();

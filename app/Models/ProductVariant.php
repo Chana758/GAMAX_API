@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,11 @@ use Illuminate\Support\Str;
 
 class ProductVariant extends Model
 {
+    use LogsActivity;
+
+    /** Changes to these fields made in the admin are written to Admin > Activity log. */
+    public const LOGGED = ['title', 'sku', 'price', 'compare_price', 'stock_quantity', 'in_stock', 'is_active', 'config'];
+
     protected $fillable = [
         'product_id',
         'title',

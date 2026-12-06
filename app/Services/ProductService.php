@@ -177,6 +177,10 @@ class ProductService
             ->where('is_active', true)
             // Hidden variants (is_active = false) never reach the store
             ->with(['category', 'brand', 'images', 'variants' => fn ($v) => $v->active()])
+            ->withAvg(['reviews as rating_avg' => fn ($r) => $r->where('is_visible', true)], 'rating')
+            ->withCount(['reviews as reviews_count' => fn ($r) => $r->where('is_visible', true)])
+            // Units sold in orders the shop confirmed: "Best Sellers" and sort=best_selling
+            ->withSum(['orderItems as sold_count' => fn ($i) => $i->whereHas('order', fn ($o) => $o->whereIn('status', \App\Models\Order::SOLD))], 'quantity')
             ->when(
                 $filter['category'] ?? null,
                 fn (Builder $q, $slug) => $q->whereHas(
@@ -223,6 +227,9 @@ class ProductService
             'price_asc'  => $query->orderBy($minPriceSub(), 'asc')->orderByDesc('id'),
             'price_desc' => $query->orderBy($minPriceSub(), 'desc')->orderByDesc('id'),
             'featured'   => $query->orderByDesc('is_featured')->latest('id'),
+            // Bare aliases only (PostgreSQL can't use a select alias inside an expression)
+            'best_selling' => $query->orderByRaw('sold_count DESC NULLS LAST')->latest('id'),
+            'top_rated'  => $query->orderByRaw('rating_avg DESC NULLS LAST')->orderByDesc('reviews_count')->latest('id'),
             default      => $query->latest('id'), // newest
         };
 
@@ -234,7 +241,9 @@ class ProductService
     {
         abort_unless($product->is_active, 404);
 
-        return $product->load([...self::DETAIL_RELATIONS, 'variants' => fn ($v) => $v->active()]);
+        return $product->load([...self::DETAIL_RELATIONS, 'variants' => fn ($v) => $v->active()])
+            ->loadAvg(['reviews as rating_avg' => fn ($r) => $r->where('is_visible', true)], 'rating')
+            ->loadCount(['reviews as reviews_count' => fn ($r) => $r->where('is_visible', true)]);
     }
 
     /** Admin product detail */

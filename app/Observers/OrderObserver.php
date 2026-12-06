@@ -8,72 +8,145 @@ use App\Notifications\StaffAlert;
 use App\Services\OrderNotifier;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Every order change that the customer or staff should hear about, whoever made it
- * (checkout, Bakong, the scheduler, staff in the admin). Sent once the database
- * transaction is saved, so nobody hears about a change that was rolled back.
- */
 class OrderObserver
 {
-    public function __construct(private readonly OrderNotifier $notifier)
-    {
+    public function __construct(
+        private readonly OrderNotifier $notifier,
+    ) {
     }
 
+    /**
+     * New order created.
+     */
     public function created(Order $order): void
     {
-        if (! in_array($order->status, [Order::PENDING, Order::PENDING_CONFIRMATION], true)) {
-            return; // e.g. a sale already finished at the counter
+        if (! in_array($order->status, [
+            Order::PENDING,
+            Order::PENDING_CONFIRMATION,
+        ], true)) {
+            return;
         }
 
-        $id = $order->id;
-        DB::afterCommit(function () use ($id) {
-            $order = Order::find($id);
-            if ($order) {
-                $this->notifier->customer($order, OrderUpdate::PLACED);
-                $this->notifier->staff(StaffAlert::NEW_ORDER, $order);
+        $orderId = $order->id;
+
+        DB::afterCommit(function () use ($orderId) {
+            $fresh = Order::with(['items', 'payments'])
+                ->find($orderId);
+
+            if (! $fresh) {
+                return;
             }
+
+            $this->notifier->customer(
+                $fresh,
+                OrderUpdate::PLACED
+            );
+
+            $this->notifier->staff(
+                StaffAlert::NEW_ORDER,
+                order: $fresh
+            );
         });
     }
 
+    /**
+     * Order or payment status changed.
+     */
     public function updated(Order $order): void
     {
-        $id = $order->id;
-        $from = $order->getOriginal('status');
+        $orderId = $order->id;
+
+        $oldPaymentStatus = $order->getOriginal('payment_status');
+
+        $statusChanged = $order->wasChanged('status');
+        $paymentChanged = $order->wasChanged('payment_status');
+
+        if (! $statusChanged && ! $paymentChanged) {
+            return;
+        }
+
         $customerEvent = null;
         $staffEvent = null;
 
-        if ($order->wasChanged('status')) {
+        /*
+         * Customer order-status notifications.
+         */
+        if ($statusChanged) {
             $customerEvent = match ($order->status) {
                 Order::CONFIRMED => OrderUpdate::CONFIRMED,
-                Order::SHIPPED   => OrderUpdate::SHIPPED,
+                Order::SHIPPED => OrderUpdate::SHIPPED,
                 Order::DELIVERED => OrderUpdate::DELIVERED,
                 Order::CANCELLED => OrderUpdate::CANCELLED,
-                default          => null, // processing: nothing new for the customer
+                default => null,
             };
-            // A KHQR order confirmed from "waiting for payment" = the money arrived
-            if ($order->status === Order::CONFIRMED && $from === Order::PENDING) {
-                $staffEvent = StaffAlert::PAID;
-            }
         }
 
-        if ($order->wasChanged('payment_status') && $order->payment_status === Order::PAYMENT_SUBMITTED) {
-            $staffEvent = StaffAlert::PAYMENT_CHECK;
+        /*
+         * Staff payment notification.
+         *
+         * Send PAID alert only when payment_status
+         * changes from unpaid to paid or overpaid.
+         */
+        if ($paymentChanged) {
+            $wasPaid = in_array($oldPaymentStatus, [
+                Order::PAYMENT_PAID,
+                Order::PAYMENT_OVERPAID,
+            ], true);
+
+            $isPaid = in_array($order->payment_status, [
+                Order::PAYMENT_PAID,
+                Order::PAYMENT_OVERPAID,
+            ], true);
+
+            if (! $wasPaid && $isPaid) {
+                $staffEvent = StaffAlert::PAID;
+            }
+
+            if (
+                $order->payment_status === Order::PAYMENT_SUBMITTED
+                && $oldPaymentStatus !== Order::PAYMENT_SUBMITTED
+            ) {
+                $staffEvent = StaffAlert::PAYMENT_CHECK;
+            }
         }
 
         if (! $customerEvent && ! $staffEvent) {
             return;
         }
 
-        DB::afterCommit(function () use ($id, $customerEvent, $staffEvent) {
-            $order = Order::find($id);
-            if (! $order) {
+        DB::afterCommit(function () use (
+            $orderId,
+            $customerEvent,
+            $staffEvent
+        ) {
+            $fresh = Order::with([
+                'items',
+                'payments.recorder:id,name',
+                'user',
+            ])->find($orderId);
+
+            if (! $fresh) {
                 return;
             }
+
+            /*
+             * Customer notification.
+             */
             if ($customerEvent) {
-                $this->notifier->customer($order, $customerEvent);
+                $this->notifier->customer(
+                    $fresh,
+                    $customerEvent
+                );
             }
+
+            /*
+             * Staff notification.
+             */
             if ($staffEvent) {
-                $this->notifier->staff($staffEvent, $order);
+                $this->notifier->staff(
+                    $staffEvent,
+                    order: $fresh
+                );
             }
         });
     }

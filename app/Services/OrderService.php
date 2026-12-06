@@ -70,6 +70,7 @@ class OrderService
                 }
             }
             ProductVariant::whereKey(array_keys($lines))->where('stock_quantity', '<=', 0)->update(['in_stock' => false]);
+            $this->alertLowStock(array_keys($lines));
 
             $isCod = $data['payment_method'] === 'cod';
 
@@ -306,13 +307,43 @@ class OrderService
         return ['currency' => 'KHR', 'amount_received' => $riel, 'exchange_rate' => $rate];
     }
 
+    /** Telegram to staff when an order leaves few units of an option (after the order is saved). */
+    private function alertLowStock(array $variantIds): void
+    {
+        $level = (int) config('shop.low_stock_at', 3);
+        if ($level <= 0) {
+            return;
+        }
+
+        DB::afterCommit(function () use ($variantIds, $level) {
+            $low = ProductVariant::with('product:id,name')
+                ->whereKey($variantIds)
+                ->where('stock_quantity', '<=', $level)
+                ->get();
+
+            if ($low->isEmpty()) {
+                return;
+            }
+
+            $lines = $low->map(fn ($v) => ($v->stock_quantity <= 0 ? '❌ Sold out: ' : "⚠️ {$v->stock_quantity} left: ")
+                .($v->title ?: $v->product?->name))->implode("\n");
+
+            app(OrderNotifier::class)->staff(\App\Notifications\StaffAlert::LOW_STOCK, data: ['lines' => $lines]);
+        });
+    }
+
     /** Put the units of a cancelled order back on the shelf. */
     private function restock(Order $order): void
     {
+        $ids = [];
         foreach ($order->items()->get() as $item) {
             ProductVariant::whereKey($item->product_variant_id)
                 ->increment('stock_quantity', $item->quantity, ['in_stock' => true]);
+            $ids[] = $item->product_variant_id;
         }
+
+        // People waiting for these options hear that they are back (after the cancel is saved)
+        DB::afterCommit(fn () => app(StockAlertService::class)->sendAvailable($ids));
     }
 
     private function customerAddress(User $user, $addressId): Address

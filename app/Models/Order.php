@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
+    use LogsActivity;
+
+    /** Changes to these fields made in the admin are written to Admin > Activity log. */
+    public const LOGGED = ['status', 'tracking_number', 'admin_note', 'cancel_reason', 'ship_name', 'ship_phone', 'ship_province', 'ship_address', 'shipping_fee', 'discount', 'total'];
+
     // KHQR orders waiting for the customer's payment
     public const PENDING = 'pending';
     // COD orders: the shop calls the customer before shipping
