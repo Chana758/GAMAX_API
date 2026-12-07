@@ -160,7 +160,17 @@ class StaffAlert extends Notification implements ShouldQueue
         // Who ordered, where it goes, what is in it
         $text .= 'Customer: ' . $this->esc((string) $order->ship_name) . "\n";
         $text .= 'Phone: ' . $this->esc((string) $order->ship_phone) . "\n";
-        $text .= 'Province: ' . $this->esc((string) $order->ship_province) . "\n\n";
+        $text .= 'Province: ' . $this->esc((string) $order->ship_province) . "\n";
+
+        // Optional map pin chosen by the customer at checkout.
+        // Order::mapsLink() is the same helper the API uses for `map_url`.
+        $mapUrl = Order::mapsLink($order->ship_latitude, $order->ship_longitude);
+
+        if ($mapUrl) {
+            $text .= '📍 <a href="' . htmlspecialchars($mapUrl, ENT_COMPAT, 'UTF-8') . '">Open map pin</a>' . "\n";
+        }
+
+        $text .= "\n";
 
         $text .= "Items:\n" . $this->itemLines($order) . "\n\n";
 

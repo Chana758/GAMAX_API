@@ -175,6 +175,7 @@ class BakongKhqrTest extends TestCase
             'merchant_city' => 'Phnom Penh',
             'currency'      => 'KHR',
             'amount'        => 90200,
+            'created_at_ms' => 1764300000000, 
             'expires_at_ms' => 1764300900000,
         ]);
         $this->assertTrue(Khqr::isValid($riel['qr']));
@@ -190,6 +191,7 @@ class BakongKhqrTest extends TestCase
             'merchant_city'       => 'Phnom Penh',
             'currency'            => 'KHR',
             'amount'              => 400,
+            'created_at_ms'       => 1764300000000,
             'expires_at_ms'       => 1764300900000,
         ]);
         $this->assertTrue(Khqr::isValid($bank['qr']));
