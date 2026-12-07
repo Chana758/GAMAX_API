@@ -3,10 +3,11 @@
 namespace App\Observers;
 
 use App\Models\ProductVariant;
+use App\Models\StockAlert;
 use App\Services\StockAlertService;
+use App\Support\ActivityLog;
 use Illuminate\Support\Facades\DB;
 
-// Staff saved a product option with stock again: email the people waiting for it
 class ProductVariantObserver
 {
     public function saved(ProductVariant $variant): void
@@ -19,6 +20,19 @@ class ProductVariantObserver
         }
 
         $id = $variant->id;
-        DB::afterCommit(fn () => app(StockAlertService::class)->sendAvailable([$id]));
+        DB::afterCommit(function () use ($id, $variant) {
+            $waiting = StockAlert::where('product_variant_id', $id)->whereNull('notified_at')->count();
+
+            app(StockAlertService::class)->sendAvailable([$id]);
+
+            if ($waiting > 0) {
+                ActivityLog::record(
+                    'stock_alert.sent',
+                    $variant,
+                    "Back in stock: emailed {$waiting} waiting " . ($waiting === 1 ? 'person' : 'people'),
+                    ['waiting_emailed' => [0, $waiting]]
+                );
+            }
+        });
     }
 }
