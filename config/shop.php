@@ -110,6 +110,7 @@ return [
     | contact emails for the admin go here, so use a real inbox.
     */
     'admin_email' => env('ADMIN_EMAIL', 'admin@gammax.com'),
+    'admin_password' => env('ADMIN_PASSWORD'),
 
     /*
     | Fallback staff recipients for order / contact alerts, used ONLY when no
