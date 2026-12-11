@@ -136,7 +136,10 @@ class BakongClient
         try {
             $response = Http::baseUrl(config('bakong.base_url'))
                 ->withToken((string) config('bakong.token'))
+                // Some servers wait on IPv6 until the timeout: ask over IPv4 (curl on the command line picks the fast one by itself)
+                ->withOptions(['force_ip_resolve' => 'v4'])
                 ->acceptJson()
+                ->connectTimeout(max((int) config('bakong.connect_timeout', 10), 1))
                 ->timeout(max((int) config('bakong.timeout', 10), 1))
                 ->post($path, $body);
         } catch (ConnectionException $e) {

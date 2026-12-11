@@ -18,7 +18,7 @@ use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\TelegramController;
 use App\Http\Controllers\Api\V1\FavoriteController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\V1\CouponController;
 /* 
 |-------------------------------
 | Public Routes (no token)
@@ -36,6 +36,7 @@ Route::get('settings',                   [SettingsController::class, 'show']); /
 Route::get('banners',                    [BannerController::class, 'index']);  // home page slides shown now
 Route::post('contact',                   [ContactController::class, 'store'])->middleware('throttle:5,60'); // Contact page form
 Route::post('telegram/webhook/{secret}', [TelegramController::class, 'webhook']); // Telegram calls this (webhook mode)
+Route::get('coupons/promo', [CouponController::class, 'promo']);
 
 /*
 |-----------------------------------------

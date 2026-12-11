@@ -14,7 +14,7 @@ class Coupon extends Model
     use LogsActivity;
 
     /** Changes to these fields made in the admin are written to Admin > Activity log. */
-    public const LOGGED = ['code', 'description', 'type', 'value', 'max_discount', 'min_subtotal', 'free_shipping', 'starts_at', 'ends_at', 'usage_limit', 'per_customer_limit', 'is_active'];
+    public const LOGGED = ['code', 'description', 'type', 'value', 'max_discount', 'min_subtotal', 'free_shipping', 'starts_at', 'ends_at', 'usage_limit', 'per_customer_limit', 'is_active','show_on_home',];
 
     public const PERCENT = 'percent';
     public const FIXED = 'fixed';
@@ -39,6 +39,7 @@ class Coupon extends Model
         'usage_limit',
         'per_customer_limit',
         'is_active',
+        'show_on_home',
     ];
 
     protected $casts = [
@@ -51,6 +52,7 @@ class Coupon extends Model
         'usage_limit'        => 'integer',
         'per_customer_limit' => 'integer',
         'is_active'          => 'boolean',
+        'show_on_home' => 'boolean',
     ];
 
     public function orders(): HasMany

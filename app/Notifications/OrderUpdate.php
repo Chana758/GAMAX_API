@@ -173,8 +173,11 @@ class OrderUpdate extends Notification implements ShouldQueue
 
             self::DELIVERED => [
                 'title'  => "Order {$n} delivered",
-                'lines'  => ['Your order was delivered. Enjoy! If anything is wrong, reply to this email or contact us and we will help.'],
-                'action' => $view,
+                'lines'  => [
+                    'Your order was delivered. Enjoy! If anything is wrong, reply to this email or contact us and we will help.',
+                    'Happy with it? Open your order and tap "Write a review" to tell other customers.',
+                ],
+                'action' => ['Write a review', $url],
             ],
 
             self::CANCELLED => [

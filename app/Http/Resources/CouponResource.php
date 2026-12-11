@@ -26,8 +26,10 @@ class CouponResource extends JsonResource
             'uses'               => $this->usesCount(),      // orders with this code, cancelled ones left out
             'label'              => $this->label(),          // "10% off (up to $20.00) + free delivery"
             'status'             => $this->status(),         // active | scheduled | expired | used_up | off
+            'show_on_home'       => $this->show_on_home,
             'created_at'         => $this->created_at?->toIso8601String(),
             'updated_at'         => $this->updated_at?->toIso8601String(),
+            
         ];
     }
 }
