@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Admin\V1;
 
 use App\Http\Controllers\Controller;
-use App\Support\ActivityLog;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-// Admin > Users: customers and staff. Staff can look; only admins block accounts or change roles.
+// Admin > Users. Staff can look at customers; only admins see staff/admins, block accounts or change roles.
 class UserAdminController extends Controller
 {
     private const ROLES = ['customer', 'staff', 'admin'];
@@ -21,11 +21,14 @@ class UserAdminController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
+        // Staff (no user.update) only ever see customers
+        $role = $request->user()->can('user.update') ? $request->query('role') : 'customer';
+
         $page = User::query()
             ->with('roles:id,name')
             ->withCount('orders')
             ->withSum(['orders as spent' => fn ($q) => $q->whereIn('status', Order::SOLD)], 'total')
-            ->when(in_array($request->query('role'), self::ROLES, true), fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('name', $request->query('role'))))
+            ->when(in_array($role, self::ROLES, true), fn ($q) => $q->whereHas('roles', fn ($r) => $r->where('name', $role)))
             ->when($request->query('status') === 'active', fn ($q) => $q->where('is_active', true))
             ->when($request->query('status') === 'blocked', fn ($q) => $q->where('is_active', false))
             ->when($search !== '', function ($q) use ($search) {

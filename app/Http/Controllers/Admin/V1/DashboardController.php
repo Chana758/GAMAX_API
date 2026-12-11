@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -17,9 +18,12 @@ class DashboardController extends Controller
     /** Variants with this many or fewer left show in "Low stock" */
     private const LOW_STOCK = 5;
 
-    public function __invoke(): JsonResponse
+    public function __invoke(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Order::class);
+
+        // Money figures (revenue, sales chart, sales by category) are for admins only (report.view)
+        $money = $request->user()->can('report.view');
 
         // "This month" in Cambodia time, turned into the database timezone (UTC)
         $monthStart = now(config('shop.timezone', 'Asia/Phnom_Penh'))
@@ -29,28 +33,33 @@ class DashboardController extends Controller
         return response()->json([
             'success' => true,
             'data'    => [
-                'totals'          => $this->totals($monthStart),
-                'sales'           => $this->sales(),
+                'can_see_money'   => $money,
+                'totals'          => $this->totals($monthStart, $money),
+                'sales'           => $money ? $this->sales() : null,
                 'order_status'    => $this->orderStatus($monthStart),
                 'recent_orders'   => $this->recentOrders(),
                 'low_stock'       => $this->lowStock(),
-                'top_categories'  => $this->topCategories($monthStart),
+                'top_categories'  => $money ? $this->topCategories($monthStart) : [],
                 'payment_methods' => $this->paymentMethods($monthStart),
             ],
         ]);
     }
 
-    /** The 4 KPI cards at the top */
-    private function totals(Carbon $monthStart): array
+    /** The 4 KPI cards at the top (revenue only for admins) */
+    private function totals(Carbon $monthStart, bool $money): array
     {
-        // Money received this month, minus refunds
-        $revenue = Payment::query()
-            ->where('created_at', '>=', $monthStart)
-            ->selectRaw("COALESCE(SUM(CASE WHEN type = 'refund' THEN -amount ELSE amount END), 0) AS net")
-            ->value('net');
+        $revenue = null;
+
+        if ($money) {
+            // Money received this month, minus refunds
+            $revenue = round((float) Payment::query()
+                ->where('created_at', '>=', $monthStart)
+                ->selectRaw("COALESCE(SUM(CASE WHEN type = 'refund' THEN -amount ELSE amount END), 0) AS net")
+                ->value('net'), 2);
+        }
 
         return [
-            'revenue'      => round((float) $revenue, 2),
+            'revenue'      => $revenue,
             'orders'       => Order::query()
                 ->where('status', '!=', Order::CANCELLED)
                 ->where('created_at', '>=', $monthStart)
@@ -119,7 +128,7 @@ class DashboardController extends Controller
             ->all();
     }
 
-    /** The 5 newest orders */
+    /** The 5 newest orders (staff see these in Orders anyway) */
     private function recentOrders(): array
     {
         return Order::query()
