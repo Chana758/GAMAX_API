@@ -61,7 +61,7 @@ class DashboardTest extends TestCase
         $cancelled = $this->placeOrder($product);
         $this->postJson("/api/v1/orders/{$cancelled}/cancel")->assertOk();
 
-        $this->actingAsRole('staff');
+        $this->actingAsRole('admin');
         $this->postJson("/api/v1/admin/orders/{$kept}/payments", ['method' => 'cash', 'amount' => 100])
             ->assertCreated();
 
@@ -116,7 +116,7 @@ class DashboardTest extends TestCase
         $cancelled = $this->placeOrder($gpu, 'cod');
         $this->postJson("/api/v1/orders/{$cancelled}/cancel")->assertOk();
 
-        $this->actingAsRole('staff');
+        $this->actingAsRole('admin');
         $data = $this->getJson('/api/v1/admin/dashboard')->assertOk()->json('data');
 
         // GPU 300 first, RAM 50 + 50. The cancelled GPU order is not counted.
@@ -140,7 +140,7 @@ class DashboardTest extends TestCase
         $this->payAt($product, $now->copy()->subMonths(2), 60);
 
         $this->travelTo($now);
-        $this->actingAsRole('staff');
+        $this->actingAsRole('admin');
         $sales = $this->getJson('/api/v1/admin/dashboard')->assertOk()->json('data.sales');
 
         $this->assertCount(7, $sales['week']);
@@ -154,5 +154,21 @@ class DashboardTest extends TestCase
         $this->assertSame('Nov', $sales['year'][11]['label']);
         $this->assertEquals(65, $sales['year'][11]['revenue']);  // November: 40 + 25
         $this->assertEquals(60, $sales['year'][9]['revenue']);   // September
+    }
+        public function test_staff_does_not_get_money_figures(): void
+    {
+        $this->actingAsRole('staff');
+
+        $data = $this->getJson('/api/v1/admin/dashboard')->assertOk()->json('data');
+
+        $this->assertFalse($data['can_see_money']);
+        $this->assertNull($data['totals']['revenue']);
+        $this->assertNull($data['sales']);
+        $this->assertSame([], $data['top_categories']);
+
+        // The rest of the dashboard still works for staff
+        $this->assertArrayHasKey('orders', $data['totals']);
+        $this->assertArrayHasKey('recent_orders', $data);
+        $this->assertArrayHasKey('low_stock', $data);
     }
 }

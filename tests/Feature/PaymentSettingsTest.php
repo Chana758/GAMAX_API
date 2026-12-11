@@ -108,10 +108,10 @@ class PaymentSettingsTest extends TestCase
         $this->putJson('/api/v1/admin/settings/payments', ['default_currency' => 'KHR'])->assertJsonValidationErrors('default_currency');
     }
 
-    public function test_staff_see_the_settings_but_only_admins_change_them(): void
+    public function test_staff_cannot_see_or_change_the_settings(): void
     {
         $this->actingAsRole('staff');
-        $this->getJson('/api/v1/admin/settings/payments')->assertOk();
+        $this->getJson('/api/v1/admin/settings/payments')->assertForbidden();
         $this->putJson('/api/v1/admin/settings/payments', ['khr_per_usd' => 4000])->assertForbidden();
 
         $this->actingAsRole('customer');

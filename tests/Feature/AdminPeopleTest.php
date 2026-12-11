@@ -64,7 +64,7 @@ class AdminPeopleTest extends TestCase
         $customer->createToken('phone');
 
         $this->actingAsRole('staff');
-        $this->getJson('/api/v1/admin/users?role=customer')->assertOk()->assertJsonPath('data.0.email', $customer->email);
+        $this->getJson('/api/v1/admin/users?role=customer')->assertForbidden(); // staff no longer see users
         $this->patchJson("/api/v1/admin/users/{$customer->id}", ['is_active' => false])->assertForbidden();
 
         $admin = $this->actingAsRole('admin');

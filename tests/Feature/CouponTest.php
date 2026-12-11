@@ -104,12 +104,12 @@ class CouponTest extends TestCase
         $this->assertSame(0, Coupon::count());
     }
 
-    public function test_staff_can_see_coupons_but_not_change_them(): void
+    public function test_staff_cannot_see_or_change_coupons(): void
     {
         $coupon = $this->coupon();
 
         $this->actingAsRole('staff');
-        $this->getJson('/api/v1/admin/coupons')->assertOk();
+        $this->getJson('/api/v1/admin/coupons')->assertForbidden();
         $this->postJson('/api/v1/admin/coupons', ['code' => 'STAFF', 'type' => 'fixed', 'value' => 5])->assertForbidden();
         $this->putJson("/api/v1/admin/coupons/{$coupon->id}", ['value' => 90])->assertForbidden();
         $this->deleteJson("/api/v1/admin/coupons/{$coupon->id}")->assertForbidden();

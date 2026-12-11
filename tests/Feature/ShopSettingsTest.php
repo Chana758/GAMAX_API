@@ -82,7 +82,7 @@ class ShopSettingsTest extends TestCase
         $this->assertFalse($mondulkiri['cod_allowed']);
     }
 
-    public function test_mistakes_are_refused_and_only_admins_change_settings(): void
+    public function test_mistakes_are_refused_and_only_admins_use_settings(): void
     {
         $this->actingAsRole('admin');
         $this->putJson('/api/v1/admin/settings/shop', ['payment_methods' => []])->assertStatus(422);
@@ -91,7 +91,7 @@ class ShopSettingsTest extends TestCase
         $this->putJson('/api/v1/admin/settings/shop', ['zones' => $this->zones(2) + []] + ['contact' => ['email' => 'not-an-email']])->assertStatus(422);
 
         $this->actingAsRole('staff');
-        $this->getJson('/api/v1/admin/settings/shop')->assertOk();
+        $this->getJson('/api/v1/admin/settings/shop')->assertForbidden();
         $this->putJson('/api/v1/admin/settings/shop', ['max_addresses' => 5])->assertForbidden();
     }
 }
