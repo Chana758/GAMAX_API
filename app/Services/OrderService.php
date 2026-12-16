@@ -124,10 +124,19 @@ class OrderService
 
     public function cancelByCustomer(Order $order, ?string $reason): Order
     {
+        // Outside the lock: paid a moment ago but not seen yet? Then it is recorded first
+        $this->khqr->checkBeforeCancel($order);
+
         return DB::transaction(function () use ($order, $reason) {
             $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
 
             if (! $order->canBeCancelledByCustomer()) {
+                if ($order->payment_status !== Order::PAYMENT_UNPAID && $order->status !== Order::CANCELLED) {
+                    throw ValidationException::withMessages([
+                        'status' => 'We received a payment for this order. Please contact us to cancel it and get your money back.',
+                    ]);
+                }
+
                 throw ValidationException::withMessages([
                     'status' => 'This order has already shipped or was cancelled. Please contact us for help.',
                 ]);

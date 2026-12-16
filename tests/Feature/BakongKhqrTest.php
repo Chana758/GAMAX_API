@@ -602,4 +602,52 @@ class BakongKhqrTest extends TestCase
         $this->paid($code, ['toAccountId' => '85500011122@aclb']);
         $this->postJson("/api/v1/orders/{$number}/khqr/check")->assertJsonPath('data.status', 'paid');
     }
+
+    public function test_waiting_on_the_qr_page_does_not_block_the_i_have_paid_button(): void
+    {
+        $number = $this->placeKhqr();
+        $this->qr($number);
+
+        for ($i = 0; $i < 12; $i++) {
+            $this->postJson("/api/v1/orders/{$number}/khqr/check")->assertOk();
+        }
+
+        $this->postJson("/api/v1/orders/{$number}/payment")->assertOk();
+    }
+
+    public function test_an_order_paid_a_moment_ago_is_confirmed_instead_of_cancelled_by_the_customer(): void
+    {
+        $number = $this->placeKhqr();
+        $this->paid($this->qr($number));
+
+        $this->postJson("/api/v1/orders/{$number}/cancel")->assertJsonValidationErrors('status');
+
+        $order = Order::where('number', $number)->first();
+        $this->assertSame(Order::CONFIRMED, $order->status);
+        $this->assertSame(Order::PAYMENT_PAID, $order->payment_status);
+    }
+
+    public function test_money_sent_after_the_cancel_shows_up_to_refund(): void
+    {
+        $number = $this->placeKhqr();
+        $code = $this->qr($number);
+        $this->postJson("/api/v1/orders/{$number}/cancel")->assertOk();
+        $this->paid($code);
+
+        $this->travel(18)->minutes(); // the QR closed: one last look
+        $this->artisan('orders:check-khqr')->expectsOutputToContain('Paid 1')->assertSuccessful();
+
+        $this->assertSame(Order::CANCELLED, Order::where('number', $number)->value('status'));
+        $this->assertSame(1, Order::needsRefund()->where('number', $number)->count());
+        $this->assertSame(5, ProductVariant::find($this->variantId)->stock_quantity);
+    }
+
+    public function test_the_customer_can_cancel_when_bakong_does_not_answer(): void
+    {
+        $number = $this->placeKhqr();
+        $this->qr($number);
+        $this->refuseWith = 401;
+
+        $this->postJson("/api/v1/orders/{$number}/cancel")->assertOk()->assertJsonPath('data.status', Order::CANCELLED);
+    }
 }

@@ -29,7 +29,7 @@ Route::prefix('admin')
         Route::prefix('uploads')
             ->middleware([
                 'permission:product.create|product.update|banner.create|banner.update|category.create|category.update|brand.create|brand.update',
-                'throttle:30,1',
+                'throttle:30,1,upload',
             ])
             ->group(function () {
                 Route::post('image',   [ImageUploadController::class, 'store']);

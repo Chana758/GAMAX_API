@@ -205,6 +205,24 @@ class KhqrPaymentService
     }
 
     /**
+     * The customer wants to cancel: did they pay a moment ago? A payment found is recorded,
+     * and the order can't be cancelled by the customer any more. When Bakong does not answer
+     * the cancel goes on; codesToCloseCheck() still looks once after the QR closed.
+     */
+    public function checkBeforeCancel(Order $order): void
+    {
+        if (! $this->enabled() || $order->status !== Order::PENDING) {
+            return;
+        }
+
+        $codes = $order->khqrCodes()->unpaid()->latest('id')->limit(BakongClient::BATCH_SIZE)->get()
+            ->reject(fn (KhqrCode $c) => $this->isSurelyUnpaid($c))
+            ->values();
+
+        $this->checkCodes($codes);
+    }
+
+    /**
      * Ask Bakong about these QRs (one request: by MD5, or the MD5 list for several)
      * and record each payment found. Returns [code id => status].
      */
@@ -355,13 +373,17 @@ class KhqrPaymentService
             ->get();
     }
 
-    /** QRs closed in the last day that were never checked after closing: one last look. */
+    /**
+     * QRs closed in the last day that were never checked after closing: one last look.
+     * Cancelled orders too: the QR could still be paid after the cancel, and that money
+     * has to show up under "to refund".
+     */
     private function codesToCloseCheck()
     {
         return KhqrCode::unpaid()
             ->where('expires_at', '<=', now()->subMinutes(self::GRACE_MINUTES))
             ->where('expires_at', '>', now()->subDay())
-            ->whereHas('order', fn ($q) => $q->where('status', Order::PENDING))
+            ->whereHas('order', fn ($q) => $q->whereIn('status', [Order::PENDING, Order::CANCELLED]))
             ->get()
             ->reject(fn (KhqrCode $c) => $this->isSurelyUnpaid($c))
             ->values();
