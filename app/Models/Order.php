@@ -41,10 +41,10 @@ class Order extends Model
         self::CANCELLED            => [],
     ];
 
-    /** Customers can cancel by themselves until the order ships (and before they have paid). */
     /** Orders that count as sales (reports, best sellers, money spent): the shop confirmed them. */
     public const SOLD = [self::CONFIRMED, self::PROCESSING, self::SHIPPED, self::DELIVERED];
 
+    /** Customers can cancel by themselves until the order ships (and before they have paid). */
     public const CUSTOMER_CANCELLABLE = [
         self::PENDING, self::PENDING_CONFIRMATION, self::CONFIRMED, self::PROCESSING,
     ];

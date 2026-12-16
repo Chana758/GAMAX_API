@@ -283,7 +283,6 @@ class KhqrPaymentService
         return $results;
     }
 
-    /** The order's answer from the database alone, or null when Bakong has to be asked. */
     /**
      * [md5 => null | transaction]: one request (one QR, or the MD5 list for several).
      * When Bakong refuses the list (HTTP 403) but answers for a single QR, each QR is asked
@@ -318,6 +317,7 @@ class KhqrPaymentService
         return $found;
     }
 
+    /** The order's answer from the database alone, or null when Bakong has to be asked. */
     private function knownStatus(Order $order): ?string
     {
         $codes = $order->khqrCodes()->get();

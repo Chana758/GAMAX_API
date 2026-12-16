@@ -7,11 +7,20 @@ Staff run the whole shop from the admin panel: catalog, orders, money, customers
 ![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-190%2B%20feature%20tests-2EA44F)
+![Tests](https://img.shields.io/badge/tests-200%2B-2EA44F)
 
 - **Frontend (React):** [Chana758/EC-GAMAX-Front](https://github.com/Chana758/EC-GAMAX-Front)
 - **Deployment guide:** [docs/DEPLOY.md](docs/DEPLOY.md)
 - **Live demo:** coming soon
+
+**In short**
+
+- KHQR payments confirmed automatically through the Bakong Open API, with every payment and refund kept as its own record.
+- No overselling: stock is taken in a transaction with the rows locked.
+- Roles and permissions, an activity log and a sales report for the owner.
+- 200+ automated tests.
+
+![GAMMAX storefront](https://raw.githubusercontent.com/Chana758/EC-GAMAX-Front/main/docs/screenshots/storefront-home.jpg)
 
 ---
 
@@ -19,6 +28,7 @@ Staff run the whole shop from the admin panel: catalog, orders, money, customers
 
 - [Features](#features)
 - [Tech stack](#tech-stack)
+- [Screenshots](#screenshots)
 - [How it is built](#how-it-is-built)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
@@ -78,7 +88,30 @@ Staff run the whole shop from the admin panel: catalog, orders, money, customers
 
 ---
 
+## Screenshots
+
+The admin panel of the [React frontend](https://github.com/Chana758/EC-GAMAX-Front), which runs on this API (invented demo data):
+
+| Dashboard | Sales report |
+|---|---|
+| ![Admin dashboard](https://raw.githubusercontent.com/Chana758/EC-GAMAX-Front/main/docs/screenshots/admin-dashboard.jpg) | ![Sales report](https://raw.githubusercontent.com/Chana758/EC-GAMAX-Front/main/docs/screenshots/admin-sales-report.jpg) |
+
+---
+
 ## How it is built
+
+```mermaid
+flowchart LR
+    Shop[React shop and admin] -->|REST, Bearer token| API[Laravel API]
+    API --> DB[(PostgreSQL)]
+    API --> Queue[Queue worker]
+    Cron[Scheduler] --> API
+    API -->|Was this QR paid?| Bakong[Bakong Open API]
+    Queue --> Mail[Email]
+    Queue --> Telegram[Telegram bot]
+```
+
+Inside the API, a request goes through:
 
 ```
 Route (routes/v1)  →  FormRequest (validation)  →  Controller (thin)
@@ -92,6 +125,7 @@ app/
 ├── Http/
 │   ├── Controllers/Api/V1/  # storefront and customer endpoints
 │   ├── Controllers/Admin/V1/# admin endpoints
+│   ├── Middleware/          # JSON only, guests only, shared demo accounts
 │   ├── Requests/            # validation rules and messages
 │   └── Resources/           # JSON responses
 ├── Models/                  # Product, ProductVariant, Order, Payment, KhqrCode, Review …
@@ -106,6 +140,7 @@ routes/v1/api_v1.php         # /api/v1/…
 routes/v1/admin_v1.php       # /api/v1/admin/…
 deploy/                      # nginx, supervisor, crontab, backup and update scripts
 docs/DEPLOY.md               # step-by-step server setup
+docs/DEPLOY-PORTFOLIO.md     # free demo on Neon, Render and Vercel
 ```
 
 ---
@@ -188,7 +223,7 @@ Good to know:
 - The Bakong API answers only requests from a **Cambodian IP address**, and the token must be renewed about every 90 days. Check everything with `php artisan bakong:check` (and `--order=<number>` after a test payment).
 - Requests are counted against a daily budget (`BAKONG_DAILY_LIMIT`). When a token may not use the MD5 list endpoint, QRs are checked one at a time automatically.
 - For a bank-account KHQR (for example ACLEDA), set the account number in `BAKONG_ACCOUNT_INFO` and the bank in `BAKONG_ACQUIRING_BANK`, so the money reaches your account.
-- Without Bakong settings the shop falls back to a static QR and staff confirm payments by hand.
+- Without Bakong settings the storefront can't show a QR: offer only cash on delivery in **Admin → Settings**.
 
 ---
 
@@ -233,7 +268,7 @@ All endpoints start with `/api/v1`. Protected endpoints need `Authorization: Bea
 | GET, POST | `/auth/verify-email/{id}/{hash}`, `/auth/email/resend` | User | Email confirmation |
 | GET | `/auth/me` | User | Current account, roles and permissions |
 | PUT | `/profile`, `/profile/password` | User | Edit profile, change password |
-| GET | `/products`, `/products/{slug}`, `/categories`, `/brands`, `/banners`, `/settings` | Public | Catalog and shop settings |
+| GET | `/products`, `/products/{slug}`, `/categories`, `/brands`, `/banners`, `/coupons/promo`, `/settings` | Public | Catalog and shop settings |
 | GET, POST | `/products/{slug}/reviews`, `/products/{slug}/questions` | Public / customer | Reviews and questions |
 | POST | `/products/{slug}/stock-alerts` | Public | "Notify me when it's back" |
 | POST | `/contact` | Public | Contact form |
@@ -268,7 +303,7 @@ All endpoints start with `/api/v1`. Protected endpoints need `Authorization: Bea
 php artisan test
 ```
 
-About 190 feature tests cover auth, catalog, checkout, coupons, KHQR and Bakong (with a fake Bakong), payments and refunds, notifications, Telegram, reviews, admin pages and settings. They run on SQLite in memory and never touch your database or call real services. One test about PostgreSQL CHECK constraints is skipped on SQLite.
+More than 200 tests cover auth, catalog, checkout, coupons, KHQR and Bakong (with a fake Bakong), payments and refunds, notifications, Telegram, reviews, admin pages and settings. They run on SQLite in memory and never touch your database or call real services. One test about PostgreSQL CHECK constraints is skipped on SQLite.
 
 ---
 

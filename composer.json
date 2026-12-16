@@ -2,8 +2,8 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "laravel/laravel",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "REST API for GAMMAX, an online shop for gaming PCs and parts in Cambodia.",
+    "keywords": ["laravel", "e-commerce", "rest-api", "khqr", "bakong"],
     "license": "MIT",
     "require": {
         "php": "^8.4",

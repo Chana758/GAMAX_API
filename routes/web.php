@@ -2,9 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// The shop itself is the React app; this address is only the API
+Route::get('/', fn () => response()->json([
+    'name'       => config('app.name').' API',
+    'status'     => 'ok',
+    'api'        => url('/api/v1'),
+    'storefront' => config('app.frontend_url'),
+]));
 
 // Search engines: every product and category page of the storefront
 Route::get('/sitemap.xml', \App\Http\Controllers\SitemapController::class);
