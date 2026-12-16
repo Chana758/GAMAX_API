@@ -277,6 +277,8 @@ About 190 feature tests cover auth, catalog, checkout, coupons, KHQR and Bakong 
 A step-by-step guide for an Ubuntu server with Nginx, PHP-FPM, PostgreSQL, Supervisor and cron is in **[docs/DEPLOY.md](docs/DEPLOY.md)**, with ready-made files in [`deploy/`](deploy).
 Bakong needs the server to be in Cambodia (a Cambodian IP address).
 
+Free demo for a portfolio (Neon + Render + Vercel): **[docs/DEPLOY-PORTFOLIO.md](docs/DEPLOY-PORTFOLIO.md)**.
+
 ---
 
 ## Author

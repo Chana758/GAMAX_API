@@ -1,0 +1,46 @@
+# Render Blueprint for the free portfolio demo: New > Blueprint > this repository.
+# Render asks for the values marked "sync: false". Steps: docs/DEPLOY-PORTFOLIO.md
+services:
+  - type: web
+    name: gammax-api
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /up
+    envVars:
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_URL          # Neon connection string
+        sync: false
+      - key: FRONTEND_URL    # https://....vercel.app (no / at the end)
+        sync: false
+      - key: ADMIN_PASSWORD  # your own private admin login
+        sync: false
+      - key: ADMIN_EMAIL
+        value: admin@gammax.demo
+      - key: APP_NAME
+        value: GAMMAX
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: SHOP_DEMO
+        value: "true"
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: CACHE_STORE
+        value: file
+      - key: SESSION_DRIVER
+        value: array
+      - key: QUEUE_CONNECTION   # no worker on the free plan
+        value: sync
+      - key: MAIL_MAILER        # emails are written to the log, not sent
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: demo@example.com
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUSTED_PROXIES
+        value: REMOTE_ADDR,10.0.0.0/8

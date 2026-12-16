@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\SettingsController;
 use App\Http\Controllers\Api\V1\TelegramController;
 use App\Http\Controllers\Api\V1\FavoriteController;
+use App\Http\Middleware\ProtectDemoAccounts;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\CouponController;
 // Every throttle has its own name (3rd value). Without one, Laravel counts all routes of a
@@ -74,8 +75,8 @@ Route::prefix('auth')->group(function () {
 */
 Route::middleware('auth:sanctum')->group(function () {
     // Settings > General Profile, Security & Password
-    Route::put('profile',          [ProfileController::class, 'update'])->middleware('throttle:10,1,profile');
-    Route::put('profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1,password');
+    Route::put('profile',          [ProfileController::class, 'update'])->middleware(['throttle:10,1,profile', ProtectDemoAccounts::class]);
+    Route::put('profile/password', [ProfileController::class, 'password'])->middleware(['throttle:5,1,password', ProtectDemoAccounts::class]);
 
     Route::apiResource('addresses', AddressController::class)->except('show');
 

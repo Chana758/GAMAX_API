@@ -1,0 +1,745 @@
+[
+  {
+    "name": "NVIDIA GeForce RTX 4090",
+    "category": "Graphic Cards",
+    "brand": "NVIDIA",
+    "series": "RTX 40",
+    "image": "/images/pic1.png",
+    "description": "Ultimate gaming and content creation GPU with 24GB GDDR6X memory, ray tracing, and DLSS 3.0 support.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "NVIDIA GeForce RTX 4090 · 24GB Standard",
+        "config": {
+          "vram": "24GB",
+          "edition": "Standard"
+        },
+        "price": 1599.99,
+        "compare_price": null,
+        "stock_quantity": 15
+      },
+      {
+        "title": "NVIDIA GeForce RTX 4090 · 24GB OC",
+        "config": {
+          "vram": "24GB",
+          "edition": "OC"
+        },
+        "price": 1699.99,
+        "compare_price": null,
+        "stock_quantity": 24
+      }
+    ]
+  },
+  {
+    "name": "NVIDIA GeForce RTX 4070 Ti",
+    "category": "Graphic Cards",
+    "brand": "NVIDIA",
+    "series": "RTX 40",
+    "image": "/images/pic6.png",
+    "description": "High-performance GPU with 12GB GDDR6X memory, perfect for 1440p and 4K gaming.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "NVIDIA GeForce RTX 4070 Ti · 12GB Standard",
+        "config": {
+          "vram": "12GB",
+          "edition": "Standard"
+        },
+        "price": 799.99,
+        "compare_price": null,
+        "stock_quantity": 0
+      },
+      {
+        "title": "NVIDIA GeForce RTX 4070 Ti · 12GB OC",
+        "config": {
+          "vram": "12GB",
+          "edition": "OC"
+        },
+        "price": 849.99,
+        "compare_price": null,
+        "stock_quantity": 2
+      }
+    ]
+  },
+  {
+    "name": "NVIDIA GeForce RTX 4060 Ti",
+    "category": "Graphic Cards",
+    "brand": "NVIDIA",
+    "series": "RTX 40",
+    "image": "/images/pic14.png",
+    "description": "Efficient mid-range GPU with DLSS 3.0 for smooth 1080p and 1440p gaming.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "NVIDIA GeForce RTX 4060 Ti · 8GB",
+        "config": {
+          "vram": "8GB"
+        },
+        "price": 449.99,
+        "compare_price": null,
+        "stock_quantity": 16
+      },
+      {
+        "title": "NVIDIA GeForce RTX 4060 Ti · 16GB",
+        "config": {
+          "vram": "16GB"
+        },
+        "price": 499.99,
+        "compare_price": null,
+        "stock_quantity": 16
+      }
+    ]
+  },
+  {
+    "name": "AMD Radeon RX 7900 XTX",
+    "category": "Graphic Cards",
+    "brand": "AMD",
+    "series": "RX 7000",
+    "image": "/images/pic2.png",
+    "description": "High-performance GPU with 24GB GDDR6 memory, exceptional 4K gaming performance and ray tracing.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "AMD Radeon RX 7900 XTX · 24GB Standard",
+        "config": {
+          "vram": "24GB",
+          "edition": "Standard"
+        },
+        "price": 999.99,
+        "compare_price": 1149.99,
+        "stock_quantity": 22
+      },
+      {
+        "title": "AMD Radeon RX 7900 XTX · 24GB OC",
+        "config": {
+          "vram": "24GB",
+          "edition": "OC"
+        },
+        "price": 1069.99,
+        "compare_price": null,
+        "stock_quantity": 13
+      }
+    ]
+  },
+  {
+    "name": "AMD Radeon RX 7800 XT",
+    "category": "Graphic Cards",
+    "brand": "AMD",
+    "series": "RX 7000",
+    "image": "/images/pic10.png",
+    "description": "Mid-range powerhouse GPU with GDDR6 memory, excellent for 1440p gaming.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "AMD Radeon RX 7800 XT · 16GB Standard",
+        "config": {
+          "vram": "16GB",
+          "edition": "Standard"
+        },
+        "price": 549.99,
+        "compare_price": 631.99,
+        "stock_quantity": 24
+      },
+      {
+        "title": "AMD Radeon RX 7800 XT · 16GB OC",
+        "config": {
+          "vram": "16GB",
+          "edition": "OC"
+        },
+        "price": 589.99,
+        "compare_price": null,
+        "stock_quantity": 20
+      }
+    ]
+  },
+  {
+    "name": "Intel Arc A770",
+    "category": "Graphic Cards",
+    "brand": "Intel",
+    "series": "Intel Arc",
+    "image": "/images/pic18.png",
+    "description": "Competitive GPU with GDDR6 memory, ray tracing, and excellent value for 1440p gaming.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Intel Arc A770 · 8GB",
+        "config": {
+          "vram": "8GB"
+        },
+        "price": 299.99,
+        "compare_price": null,
+        "stock_quantity": 12
+      },
+      {
+        "title": "Intel Arc A770 · 16GB",
+        "config": {
+          "vram": "16GB"
+        },
+        "price": 349.99,
+        "compare_price": 401.99,
+        "stock_quantity": 8
+      }
+    ]
+  },
+  {
+    "name": "Dell XPS 15",
+    "category": "Laptop",
+    "brand": "Dell",
+    "series": "Dell XPS",
+    "image": "/images/pic3.png",
+    "description": "Premium 15.6-inch laptop with Intel Core i7 and a stunning OLED display.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Dell XPS 15 · 16GB 512GB",
+        "config": {
+          "ram": "16GB",
+          "storage": "512GB"
+        },
+        "price": 1899.99,
+        "compare_price": null,
+        "stock_quantity": 11
+      },
+      {
+        "title": "Dell XPS 15 · 32GB 512GB",
+        "config": {
+          "ram": "32GB",
+          "storage": "512GB"
+        },
+        "price": 2099.99,
+        "compare_price": null,
+        "stock_quantity": 19
+      },
+      {
+        "title": "Dell XPS 15 · 32GB 1TB",
+        "config": {
+          "ram": "32GB",
+          "storage": "1TB"
+        },
+        "price": 2299.99,
+        "compare_price": null,
+        "stock_quantity": 8
+      }
+    ]
+  },
+  {
+    "name": "ASUS ROG Zephyrus G14",
+    "category": "Laptop",
+    "brand": "ASUS",
+    "series": "ASUS ROG Zephyrus",
+    "image": "/images/pic11.png",
+    "description": "Compact 14-inch gaming laptop with AMD Ryzen 9, NVIDIA RTX 4060 and long battery life.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "ASUS ROG Zephyrus G14 · 16GB 512GB",
+        "config": {
+          "ram": "16GB",
+          "storage": "512GB"
+        },
+        "price": 1649.99,
+        "compare_price": 1896.99,
+        "stock_quantity": 13
+      },
+      {
+        "title": "ASUS ROG Zephyrus G14 · 32GB 1TB",
+        "config": {
+          "ram": "32GB",
+          "storage": "1TB"
+        },
+        "price": 1949.99,
+        "compare_price": null,
+        "stock_quantity": 15
+      }
+    ]
+  },
+  {
+    "name": "Lenovo ThinkPad X1 Carbon",
+    "category": "Laptop",
+    "brand": "Lenovo",
+    "series": "ThinkPad X1",
+    "image": "/images/pic15.png",
+    "description": "Premium business ultrabook with Intel Core i7 and a legendary keyboard.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "Lenovo ThinkPad X1 Carbon · 16GB 512GB",
+        "config": {
+          "ram": "16GB",
+          "storage": "512GB"
+        },
+        "price": 1799.99,
+        "compare_price": null,
+        "stock_quantity": 0
+      },
+      {
+        "title": "Lenovo ThinkPad X1 Carbon · 32GB 512GB",
+        "config": {
+          "ram": "32GB",
+          "storage": "512GB"
+        },
+        "price": 1999.99,
+        "compare_price": null,
+        "stock_quantity": 22
+      },
+      {
+        "title": "Lenovo ThinkPad X1 Carbon · 32GB 1TB",
+        "config": {
+          "ram": "32GB",
+          "storage": "1TB"
+        },
+        "price": 2199.99,
+        "compare_price": null,
+        "stock_quantity": 11
+      }
+    ]
+  },
+  {
+    "name": "HP Spectre x360 14\"",
+    "category": "Laptop",
+    "brand": "HP",
+    "series": "HP Spectre",
+    "image": "/images/pic19.png",
+    "description": "Premium 2-in-1 convertible laptop with Intel Core i7, OLED display and stylus support.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "HP Spectre x360 14\" · 16GB 512GB",
+        "config": {
+          "ram": "16GB",
+          "storage": "512GB"
+        },
+        "price": 1499.99,
+        "compare_price": null,
+        "stock_quantity": 15
+      },
+      {
+        "title": "HP Spectre x360 14\" · 16GB 1TB",
+        "config": {
+          "ram": "16GB",
+          "storage": "1TB"
+        },
+        "price": 1649.99,
+        "compare_price": null,
+        "stock_quantity": 18
+      },
+      {
+        "title": "HP Spectre x360 14\" · 32GB 1TB",
+        "config": {
+          "ram": "32GB",
+          "storage": "1TB"
+        },
+        "price": 1849.99,
+        "compare_price": null,
+        "stock_quantity": 25
+      }
+    ]
+  },
+  {
+    "name": "MacBook Air M3",
+    "category": "Laptop",
+    "brand": "Apple",
+    "series": "MacBook",
+    "image": "/images/pic7.png",
+    "description": "Ultra-thin and light laptop with Apple M3 chips and all-day battery life.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "MacBook Air M3 · 16GB 256GB",
+        "config": {
+          "chip": "M3",
+          "ram": "16GB",
+          "storage": "256GB"
+        },
+        "price": 1299.99,
+        "compare_price": null,
+        "stock_quantity": 11
+      },
+      {
+        "title": "MacBook Air M3 · 16GB 512GB",
+        "config": {
+          "chip": "M3",
+          "ram": "16GB",
+          "storage": "512GB"
+        },
+        "price": 1499.99,
+        "compare_price": null,
+        "stock_quantity": 25
+      },
+      {
+        "title": "MacBook Air M3 · 24GB 512GB",
+        "config": {
+          "chip": "M3",
+          "ram": "24GB",
+          "storage": "512GB"
+        },
+        "price": 1699.99,
+        "compare_price": null,
+        "stock_quantity": 3
+      }
+    ]
+  },
+  {
+    "name": "MacBook Pro 14\"",
+    "category": "Laptop",
+    "brand": "Apple",
+    "series": "MacBook",
+    "image": "/images/pic7.png",
+    "description": "Compact powerhouse with Apple M3 chips and stunning Liquid Retina XDR display.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "MacBook Pro 14\" · M3 Pro 18GB 512GB",
+        "config": {
+          "chip": "M3 Pro",
+          "ram": "18GB",
+          "storage": "512GB"
+        },
+        "price": 1999.99,
+        "compare_price": null,
+        "stock_quantity": 18
+      },
+      {
+        "title": "MacBook Pro 14\" · M3 Pro 18GB 1TB",
+        "config": {
+          "chip": "M3 Pro",
+          "ram": "18GB",
+          "storage": "1TB"
+        },
+        "price": 2199.99,
+        "compare_price": null,
+        "stock_quantity": 21
+      },
+      {
+        "title": "MacBook Pro 14\" · M3 Max 36GB 1TB",
+        "config": {
+          "chip": "M3 Max",
+          "ram": "36GB",
+          "storage": "1TB"
+        },
+        "price": 2999.99,
+        "compare_price": null,
+        "stock_quantity": 10
+      }
+    ]
+  },
+  {
+    "name": "MacBook Pro 16\"",
+    "category": "Laptop",
+    "brand": "Apple",
+    "series": "MacBook",
+    "image": "/images/pic7.png",
+    "description": "Powerful laptop with Apple M3 chips and stunning Liquid Retina XDR display.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "MacBook Pro 16\" · M3 Pro 18GB 512GB",
+        "config": {
+          "chip": "M3 Pro",
+          "ram": "18GB",
+          "storage": "512GB"
+        },
+        "price": 2499.99,
+        "compare_price": null,
+        "stock_quantity": 21
+      },
+      {
+        "title": "MacBook Pro 16\" · M3 Max 36GB 1TB",
+        "config": {
+          "chip": "M3 Max",
+          "ram": "36GB",
+          "storage": "1TB"
+        },
+        "price": 3499.99,
+        "compare_price": null,
+        "stock_quantity": 17
+      }
+    ]
+  },
+  {
+    "name": "LG UltraGear 27\" 4K Monitor",
+    "category": "Monitors",
+    "brand": "LG",
+    "series": "LG UltraGear",
+    "image": "/images/pic4.png",
+    "description": "27-inch 4K UHD gaming monitor with a 1ms response time, and HDR support.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "LG UltraGear 27\" 4K Monitor · 144Hz",
+        "config": {
+          "refresh": "144Hz"
+        },
+        "price": 699.99,
+        "compare_price": null,
+        "stock_quantity": 18
+      },
+      {
+        "title": "LG UltraGear 27\" 4K Monitor · 160Hz",
+        "config": {
+          "refresh": "160Hz"
+        },
+        "price": 749.99,
+        "compare_price": null,
+        "stock_quantity": 14
+      }
+    ]
+  },
+  {
+    "name": "Samsung Odyssey G9 49\"",
+    "category": "Monitors",
+    "brand": "Samsung",
+    "series": "Samsung Odyssey",
+    "image": "/images/pic8.png",
+    "description": "49-inch ultra-wide curved gaming monitor with 240Hz refresh rate.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Samsung Odyssey G9 49\" · QLED",
+        "config": {
+          "panel": "QLED"
+        },
+        "price": 1399.99,
+        "compare_price": null,
+        "stock_quantity": 0
+      },
+      {
+        "title": "Samsung Odyssey G9 49\" · OLED",
+        "config": {
+          "panel": "OLED"
+        },
+        "price": 1599.99,
+        "compare_price": null,
+        "stock_quantity": 21
+      }
+    ]
+  },
+  {
+    "name": "Dell UltraSharp 32\" 4K",
+    "category": "Monitors",
+    "brand": "Dell",
+    "series": "Dell UltraSharp",
+    "image": "/images/pic12.png",
+    "description": "32-inch 4K IPS monitor with 99% sRGB color accuracy, perfect for content creation.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Dell UltraSharp 32\" 4K · USB-C",
+        "config": {
+          "ports": "USB-C"
+        },
+        "price": 849.99,
+        "compare_price": null,
+        "stock_quantity": 20
+      },
+      {
+        "title": "Dell UltraSharp 32\" 4K · Thunderbolt",
+        "config": {
+          "ports": "Thunderbolt"
+        },
+        "price": 999.99,
+        "compare_price": null,
+        "stock_quantity": 1
+      }
+    ]
+  },
+  {
+    "name": "ASUS TUF Gaming 27\" 1440p",
+    "category": "Monitors",
+    "brand": "ASUS",
+    "series": "ASUS TUF",
+    "image": "/images/pic16.png",
+    "description": "27-inch QHD gaming monitor with a 1ms response time, and adaptive sync.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "ASUS TUF Gaming 27\" 1440p · 165Hz",
+        "config": {
+          "refresh": "165Hz"
+        },
+        "price": 329.99,
+        "compare_price": 378.99,
+        "stock_quantity": 12
+      },
+      {
+        "title": "ASUS TUF Gaming 27\" 1440p · 180Hz",
+        "config": {
+          "refresh": "180Hz"
+        },
+        "price": 359.99,
+        "compare_price": null,
+        "stock_quantity": 17
+      }
+    ]
+  },
+  {
+    "name": "BenQ PD3220U 32\" 4K",
+    "category": "Monitors",
+    "brand": "BenQ",
+    "series": "BenQ PD",
+    "image": "/images/pic20.png",
+    "description": "32-inch 4K designer monitor with Thunderbolt 3, 95% P3 color gamut, and KVM switch.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "BenQ PD3220U 32\" 4K",
+        "config": {},
+        "price": 999.99,
+        "compare_price": null,
+        "stock_quantity": 22
+      }
+    ]
+  },
+  {
+    "name": "Corsair RMx",
+    "category": "Power Supply",
+    "brand": "Corsair",
+    "series": "Corsair RM",
+    "image": "/images/pic5.png",
+    "description": "80+ Gold certified, fully modular power supply with silent operation and 10-year warranty.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Corsair RMx · 750W",
+        "config": {
+          "wattage": "750W"
+        },
+        "price": 119.99,
+        "compare_price": null,
+        "stock_quantity": 24
+      },
+      {
+        "title": "Corsair RMx · 850W",
+        "config": {
+          "wattage": "850W"
+        },
+        "price": 139.99,
+        "compare_price": 160.99,
+        "stock_quantity": 25
+      },
+      {
+        "title": "Corsair RMx · 1000W",
+        "config": {
+          "wattage": "1000W"
+        },
+        "price": 189.99,
+        "compare_price": null,
+        "stock_quantity": 13
+      }
+    ]
+  },
+  {
+    "name": "EVGA SuperNOVA",
+    "category": "Power Supply",
+    "brand": "EVGA",
+    "series": "EVGA SuperNOVA",
+    "image": "/images/pic9.png",
+    "description": "80+ Platinum certified, fully modular PSU with excellent efficiency and reliability.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "EVGA SuperNOVA · 850W",
+        "config": {
+          "wattage": "850W"
+        },
+        "price": 149.99,
+        "compare_price": null,
+        "stock_quantity": 20
+      },
+      {
+        "title": "EVGA SuperNOVA · 1000W",
+        "config": {
+          "wattage": "1000W"
+        },
+        "price": 179.99,
+        "compare_price": null,
+        "stock_quantity": 17
+      },
+      {
+        "title": "EVGA SuperNOVA · 1300W",
+        "config": {
+          "wattage": "1300W"
+        },
+        "price": 229.99,
+        "compare_price": null,
+        "stock_quantity": 2
+      }
+    ]
+  },
+  {
+    "name": "Seasonic FOCUS GX",
+    "category": "Power Supply",
+    "brand": "Seasonic",
+    "series": "Seasonic FOCUS",
+    "image": "/images/pic13.png",
+    "description": "80+ Gold certified, fully modular PSU with quiet operation and 10-year warranty.",
+    "is_featured": true,
+    "variants": [
+      {
+        "title": "Seasonic FOCUS GX · 750W",
+        "config": {
+          "wattage": "750W"
+        },
+        "price": 119.99,
+        "compare_price": 137.99,
+        "stock_quantity": 9
+      },
+      {
+        "title": "Seasonic FOCUS GX · 850W",
+        "config": {
+          "wattage": "850W"
+        },
+        "price": 139.99,
+        "compare_price": null,
+        "stock_quantity": 16
+      },
+      {
+        "title": "Seasonic FOCUS GX · 1000W",
+        "config": {
+          "wattage": "1000W"
+        },
+        "price": 169.99,
+        "compare_price": null,
+        "stock_quantity": 23
+      }
+    ]
+  },
+  {
+    "name": "Thermaltake Toughpower GF1",
+    "category": "Power Supply",
+    "brand": "Thermaltake",
+    "series": "Thermaltake Toughpower",
+    "image": "/images/pic17.png",
+    "description": "80+ Gold certified, fully modular power supply with hydraulic bearing fan for quiet operation.",
+    "is_featured": false,
+    "variants": [
+      {
+        "title": "Thermaltake Toughpower GF1 · 750W",
+        "config": {
+          "wattage": "750W"
+        },
+        "price": 109.99,
+        "compare_price": null,
+        "stock_quantity": 12
+      },
+      {
+        "title": "Thermaltake Toughpower GF1 · 850W",
+        "config": {
+          "wattage": "850W"
+        },
+        "price": 129.99,
+        "compare_price": 148.99,
+        "stock_quantity": 19
+      },
+      {
+        "title": "Thermaltake Toughpower GF1 · 1000W",
+        "config": {
+          "wattage": "1000W"
+        },
+        "price": 159.99,
+        "compare_price": null,
+        "stock_quantity": 19
+      }
+    ]
+  }
+]

@@ -123,6 +123,17 @@ return [
         explode(',', (string) env('SHOP_STAFF_IDS', ''))
     ))),
 
+    /*
+    | Portfolio demo (deploy/render): shared logins that anyone may use. The password is public
+    | on purpose. Off on a real shop.
+    */
+    'demo' => [
+        'enabled'        => (bool) env('SHOP_DEMO', false),
+        'password'       => env('SHOP_DEMO_PASSWORD', 'Demo12345'),
+        'staff_email'    => 'staff@gammax.demo',
+        'customer_email' => 'customer@gammax.demo',
+    ],
+
     // Days in reports and messages are counted in the shop's time
     'timezone' => env('SHOP_TIMEZONE', 'Asia/Phnom_Penh'),
 
