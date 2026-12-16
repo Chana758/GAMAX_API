@@ -48,6 +48,7 @@ class CouponRequest extends FormRequest
             'usage_limit'        => ['sometimes', 'nullable', 'integer', 'min:1', 'max:1000000'],
             'per_customer_limit' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:1000'],
             'is_active'          => ['sometimes', 'boolean'],
+            'show_on_home'       => ['sometimes', 'boolean'],
         ];
     }
 

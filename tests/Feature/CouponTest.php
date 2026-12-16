@@ -219,4 +219,15 @@ class CouponTest extends TestCase
         $this->putJson("/api/v1/admin/coupons/{$coupon->id}", ['is_active' => false])->assertOk();
         $this->assertSame('SAVE10', Order::sole()->coupon_code);
     }
+
+    public function test_the_home_page_switch_is_saved_and_shows_the_code(): void
+    {
+        $this->actingAsRole('admin');
+        $coupon = $this->coupon();
+
+        $this->getJson('/api/v1/coupons/promo')->assertOk()->assertJsonPath('data', null);
+        $this->putJson("/api/v1/admin/coupons/{$coupon->id}", ['show_on_home' => true])
+            ->assertOk()->assertJsonPath('data.show_on_home', true);
+        $this->getJson('/api/v1/coupons/promo')->assertOk()->assertJsonPath('data.code', 'SAVE10');
+    }
 }

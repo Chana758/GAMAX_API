@@ -206,4 +206,18 @@ class BannerTest extends TestCase
         $this->patchJson("/api/v1/admin/banners/{$banner->id}", ['title' => 'Edited'])->assertOk();
         $this->deleteJson("/api/v1/admin/banners/{$banner->id}")->assertForbidden();
     }
+
+    public function test_the_nightly_cleanup_keeps_phone_pictures_in_use(): void
+    {
+        Storage::fake('public');
+        foreach (['desktop', 'phone', 'orphan'] as $name) {
+            Storage::disk('public')->put("banners/{$name}.jpg", 'x');
+        }
+        $this->makeBanner(['image' => '/storage/banners/desktop.jpg', 'mobile_image' => '/storage/banners/phone.jpg']);
+
+        $this->artisan('images:cleanup-orphans', ['--hours' => -1])->assertSuccessful();
+
+        Storage::disk('public')->assertExists(['banners/desktop.jpg', 'banners/phone.jpg']);
+        Storage::disk('public')->assertMissing('banners/orphan.jpg');
+    }
 }

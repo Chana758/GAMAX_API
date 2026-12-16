@@ -22,7 +22,7 @@ class CleanupOrphanImages extends Command
      */
     private const FOLDERS = [
         'products'   => [['products', 'image'], ['product_images', 'path']],
-        'banners'    => [['banners', 'image']],
+        'banners'    => [['banners', 'image'], ['banners', 'mobile_image']],
         'categories' => [['categories', 'icon']],
         'brands'     => [['brands', 'logo']],
     ];
