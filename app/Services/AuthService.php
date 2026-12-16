@@ -29,7 +29,7 @@ class AuthService {
 
     public function login(array $credentails):array
     {
-        $user = User::where('email',$credentails['email'])->first();
+        $user = User::findByEmail($credentails['email']);
         if(! $user || !Hash::check($credentails['password'],$user->password)){
             throw ValidationException::withMessages([
                 'email' => ['Incorrect email or password.'],
@@ -59,7 +59,8 @@ class AuthService {
      */
     public function sendResetLink(string $email): void
     {
-        Password::sendResetLink(['email' => $email]);
+        // The broker compares exactly: give it the email as it is saved
+        Password::sendResetLink(['email' => User::findByEmail($email)?->email ?? $email]);
     }
 
     /**

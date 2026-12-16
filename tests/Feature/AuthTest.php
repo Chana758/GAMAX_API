@@ -113,4 +113,25 @@ class AuthTest extends TestCase
         $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'Wrong123'])
             ->assertStatus(429);
     }
+
+    public function test_the_letter_case_of_the_email_does_not_matter(): void
+    {
+        User::factory()->create(['email' => 'Sam@Example.com', 'password' => 'Secret123']);
+
+        $this->postJson('/api/v1/auth/login', ['email' => 'sam@example.com', 'password' => 'Secret123'])->assertOk();
+        $this->app['auth']->forgetGuards();
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Sam', 'email' => 'SAM@example.com', 'password' => 'Secret123', 'password_confirmation' => 'Secret123',
+        ])->assertJsonValidationErrors('email');
+    }
+
+    public function test_the_contact_form_does_not_use_up_the_login_limit(): void
+    {
+        for ($i = 0; $i < 10; $i++) {
+            $this->postJson('/api/v1/auth/login', ['email' => 'nobody@example.com', 'password' => 'Wrong123']);
+        }
+
+        $this->postJson('/api/v1/contact', [])->assertStatus(422); // checked, not "too many attempts"
+    }
 }

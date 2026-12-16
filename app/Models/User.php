@@ -63,6 +63,16 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /**
+     * Find an account by email, whatever the letter case ("Sam@x.com" = "sam@x.com";
+     * PostgreSQL compares exactly). The exact spelling wins if old data has both.
+     */
+    public static function findByEmail(string $email): ?self
+    {
+        return static::where('email', $email)->first()
+            ?? static::whereRaw('LOWER(email) = ?', [mb_strtolower($email)])->orderBy('id')->first();
+    }
+
     /** Saved delivery addresses, default first. */
     public function addresses(): HasMany
     {

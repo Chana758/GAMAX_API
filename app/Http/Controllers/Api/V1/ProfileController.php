@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -19,13 +20,20 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        if (is_string($request->input('email'))) {
+            $request->merge(['email' => mb_strtolower(trim($request->input('email')))]);
+        }
+
         $data = $request->validate([
             'name'             => ['required', 'string', 'max:255'],
-            'email'            => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'email'            => ['required', 'string', 'email', 'max:255', function (string $attribute, mixed $value, \Closure $fail) use ($user) {
+                if (is_string($value) && User::whereRaw('LOWER(email) = ?', [$value])->whereKeyNot($user->id)->exists()) {
+                    $fail('This email is already in use.');
+                }
+            }],
             'phone'            => ['nullable', 'string', 'max:15', Rule::unique('users', 'phone')->ignore($user->id)],
             'current_password' => ['nullable', 'string'],
         ], [
-            'email.unique' => 'This email is already in use.',
             'phone.unique' => 'This phone number is already in use.',
         ]);
 
