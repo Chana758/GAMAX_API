@@ -11,7 +11,8 @@ Staff run the whole shop from the admin panel: catalog, orders, money, customers
 
 - **Frontend (React):** [Chana758/EC-GAMAX-Front](https://github.com/Chana758/EC-GAMAX-Front)
 - **Deployment guide:** [docs/DEPLOY.md](docs/DEPLOY.md)
-- **Live demo:** coming soon
+- **Live demo:** [ec-gamax.vercel.app](https://ec-gamax.vercel.app) ([API status](https://gammax-api.onrender.com)). The free API server sleeps when nobody uses it, so the first visit can take about a minute.
+- **Try it:** on the login page choose *Try as customer* or *Try as staff*. Demo data only, no real payments.
 
 **In short**
 
