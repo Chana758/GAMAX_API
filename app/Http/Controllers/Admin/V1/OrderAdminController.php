@@ -54,6 +54,9 @@ class OrderAdminController extends Controller
             throw ValidationException::withMessages(['status' => 'Unknown order status.']);
         }
 
+        // The dates are days in the shop's time; the database keeps UTC
+        $tz = config('shop.timezone', 'Asia/Phnom_Penh');
+
         $orders = Order::query()
             ->with('user:id,name,email,phone')
             ->withSum('items', 'quantity')
@@ -62,8 +65,8 @@ class OrderAdminController extends Controller
             ->when($request->input('payment_status'), fn ($q, $v) => $q->where('payment_status', $v))
             ->when($request->input('channel'), fn ($q, $v) => $q->where('channel', $v))
             ->when($request->input('payment_method'), fn ($q, $v) => $q->where('payment_method', $v))
-            ->when($request->input('from'), fn ($q, $v) => $q->where('created_at', '>=', Carbon::parse($v)->startOfDay()))
-            ->when($request->input('to'), fn ($q, $v) => $q->where('created_at', '<=', Carbon::parse($v)->endOfDay()))
+            ->when($request->input('from'), fn ($q, $v) => $q->where('created_at', '>=', Carbon::parse($v, $tz)->startOfDay()->utc()))
+            ->when($request->input('to'), fn ($q, $v) => $q->where('created_at', '<=', Carbon::parse($v, $tz)->endOfDay()->utc()))
             ->when(Str::squish((string) $request->input('search')), function ($q, $search) {
                 $like = '%' . addcslashes(mb_strtolower($search), '%_\\') . '%';
                 $phone = preg_replace('/[\s\-().]/', '', $search);

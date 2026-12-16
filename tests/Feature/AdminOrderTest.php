@@ -124,4 +124,15 @@ class AdminOrderTest extends TestCase
             ->assertOk()
             ->assertJsonMissingPath('data.admin_note');
     }
+
+    public function test_the_date_filter_uses_days_in_cambodia(): void
+    {
+        $number = $this->placeOrder();
+        // 16 Dec 03:00 in Phnom Penh is still 15 Dec (20:00) in UTC
+        Order::where('number', $number)->update(['created_at' => '2026-12-15 20:00:00']);
+
+        $this->actingAsRole('staff');
+        $this->getJson('/api/v1/admin/orders?from=2026-12-16&to=2026-12-16')->assertJsonCount(1, 'data');
+        $this->getJson('/api/v1/admin/orders?from=2026-12-15&to=2026-12-15')->assertJsonCount(0, 'data');
+    }
 }

@@ -170,7 +170,7 @@ class OrderPaymentTest extends TestCase
         $this->getJson('/api/v1/admin/orders?channel=store')->assertJsonCount(0, 'data');
         $this->getJson('/api/v1/admin/orders?status=pending,pending_confirmation')->assertJsonCount(2, 'data');
         $this->getJson('/api/v1/admin/orders?status=pending,nope')->assertUnprocessable()->assertJsonValidationErrors('status');
-        $this->getJson('/api/v1/admin/orders?from=' . now()->addDay()->toDateString())->assertJsonCount(0, 'data');
+        $this->getJson('/api/v1/admin/orders?from=' . now()->addDays(2)->toDateString())->assertJsonCount(0, 'data');
     }
 
     public function test_stats_for_the_owner(): void
